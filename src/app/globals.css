@@ -9,8 +9,9 @@
   --bg: #ffffff;
   --s: #f4f4f5;
   --tx: #09090b;
-  --t2: #71717a;
-  --bd: #e4e4e7;
+  --t2: #52525b;
+  --ph: #71717a;
+  --bd: #d4d4d8;
   --ac: #1d4ed8;
   --on: #ffffff;
   --ok: #15803d;
@@ -27,7 +28,8 @@
     --s: #121214;
     --tx: #fafafa;
     --t2: #a1a1aa;
-    --bd: rgba(255, 255, 255, 0.1);
+    --ph: #71717a;
+    --bd: rgba(255, 255, 255, 0.12);
     --ac: #6b9bff;
     --on: #09090b;
     --ok: #4ade80;
@@ -42,7 +44,8 @@
   --s: #121214;
   --tx: #fafafa;
   --t2: #a1a1aa;
-  --bd: rgba(255, 255, 255, 0.1);
+  --ph: #71717a;
+  --bd: rgba(255, 255, 255, 0.12);
   --ac: #6b9bff;
   --on: #09090b;
   --ok: #4ade80;
@@ -404,6 +407,12 @@ textarea {
   border-radius: 6px;
   background: var(--bg);
   color: var(--tx);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ph);
+  opacity: 1;
 }
 
 textarea {
