@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -22,28 +23,44 @@ export function PublicTrackingView({
 }: PublicTrackingViewProps) {
   const topBar = (
     <div
-      className="row"
       style={{
         padding: "12px 24px",
         borderBottom: "1px solid var(--bd)",
         fontSize: "13px",
-        justifyContent: "space-between",
       }}
     >
-      <div className="row">
-        {isInternalAgent ? (
-          <>
-            <Link href="/beranda">← Kembali ke sistem internal</Link>
-            <span className="mu">Pratinjau tampilan portal publik</span>
-          </>
-        ) : (
-          <>
-            <Link href="/">← Halaman utama</Link>
-            <span className="mu">Portal pelacakan publik · tanpa login</span>
-          </>
-        )}
+      <div
+        className="row"
+        style={{
+          maxWidth: "1040px",
+          margin: "0 auto",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <div className="row" style={{ gap: "12px" }}>
+          {isInternalAgent ? (
+            <>
+              <Link href="/beranda" className="back-link">
+                <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+                Kembali ke sistem internal
+              </Link>
+              <span className="nav-divider" aria-hidden="true" />
+              <span className="mu">Pratinjau tampilan portal publik</span>
+            </>
+          ) : (
+            <>
+              <Link href="/" className="back-link">
+                <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+                Halaman utama
+              </Link>
+              <span className="nav-divider" aria-hidden="true" />
+              <span className="mu">Portal pelacakan publik · tanpa login</span>
+            </>
+          )}
+        </div>
+        <ThemeToggle compact />
       </div>
-      <ThemeToggle compact />
     </div>
   );
 

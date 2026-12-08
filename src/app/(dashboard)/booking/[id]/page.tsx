@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getShipmentDetail } from "@/lib/booking-repository";
@@ -41,9 +42,12 @@ export default async function DetailBookingPage({
 
   return (
     <div>
-      <p className="hint" style={{ marginTop: 0, marginBottom: "10px" }}>
-        <Link href="/booking">← Kembali ke Daftar Booking</Link>
-      </p>
+      <div style={{ marginBottom: "14px" }}>
+        <Link href="/booking" className="back-link">
+          <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+          Kembali ke Daftar Booking
+        </Link>
+      </div>
       <BookingDetailClient
         initialDetail={detail}
         overseasAgents={overseasAgents}

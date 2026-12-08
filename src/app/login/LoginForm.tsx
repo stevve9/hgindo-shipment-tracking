@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -202,9 +203,12 @@ export function LoginForm({ mode }: LoginFormProps) {
             : "Akun baru otomatis terhubung ke data Agen HGINDO melalui email."}
         </p>
 
-        <p className="hint" style={{ marginTop: "12px" }}>
-          <Link href="/">← Kembali ke halaman utama</Link>
-        </p>
+        <div style={{ marginTop: "16px" }}>
+          <Link href="/" className="back-link">
+            <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+            Kembali ke halaman utama
+          </Link>
+        </div>
       </div>
     </div>
   );

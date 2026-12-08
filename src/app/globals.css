@@ -253,6 +253,26 @@ h2 {
   margin: 0 2px;
 }
 
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--bd);
+  background: transparent;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.back-link:hover {
+  background: var(--s);
+  color: var(--tx);
+}
+
 .row {
   display: flex;
   gap: 8px;
