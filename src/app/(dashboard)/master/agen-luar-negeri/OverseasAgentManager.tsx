@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { OverseasAgent } from "@/types/database";
 
@@ -185,13 +186,21 @@ export function OverseasAgentManager({
 
       <div className="split">
         <div>
-          <div className="row" style={{ marginBottom: "12px" }}>
-            <input
-              style={{ maxWidth: "280px" }}
-              placeholder="Cari nama, perusahaan, atau negara"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+          <div
+            className="row"
+            style={{ marginBottom: "12px", justifyContent: "space-between" }}
+          >
+            <div className="search-wrap">
+              <Search size={14} strokeWidth={1.8} aria-hidden="true" />
+              <input
+                placeholder="Cari nama, perusahaan, atau negara"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <span className="mu" style={{ fontSize: "12.5px" }}>
+              {filtered.length} agen mitra
+            </span>
           </div>
 
           <div className="tw">
@@ -212,29 +221,30 @@ export function OverseasAgentManager({
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((a) => (
-                    <tr
-                      key={a.idAgent}
-                      className={`clickable${
-                        selectedId === a.idAgent ? " sel" : ""
-                      }`}
-                      onClick={() => selectAgent(a)}
-                    >
-                      <td>
-                        <span className="mono">{a.idAgent}</span>
-                      </td>
-                      <td>{a.nameAgent}</td>
-                      <td>{a.namaPerusahaan}</td>
-                      <td>{a.negara}</td>
-                    </tr>
-                  ))
+                  filtered.map((a) => {
+                    const isSel = selectedId === a.idAgent;
+                    return (
+                      <tr
+                        key={a.idAgent}
+                        className={`clickable${isSel ? " sel" : ""}`}
+                        onClick={() => selectAgent(a)}
+                      >
+                        <td>
+                          <span className="mono">{a.idAgent}</span>
+                        </td>
+                        <td>{isSel ? <b>{a.nameAgent}</b> : a.nameAgent}</td>
+                        <td>{a.namaPerusahaan}</td>
+                        <td>{a.negara}</td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
           <p className="hint">
-            Menampilkan {filtered.length} dari {agents.length} agen mitra. Mitra
-            tidak memiliki akses login sistem.
+            Mitra tidak memiliki akses login sistem. Klik baris untuk mengubah
+            atau menghapus.
           </p>
         </div>
 
@@ -310,7 +320,7 @@ export function OverseasAgentManager({
               {selectedId && !confirmDelete && (
                 <button
                   type="button"
-                  className="btn danger"
+                  className="btn danger btn-right"
                   onClick={() => setConfirmDelete(true)}
                   disabled={saving}
                 >

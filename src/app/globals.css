@@ -428,6 +428,33 @@ tr.sel td {
   background: var(--s);
 }
 
+tr.sel td:first-child {
+  box-shadow: inset 3px 0 0 var(--ac);
+}
+
+.search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--t2);
+  pointer-events: none;
+}
+
+.search-wrap input {
+  padding-left: 32px;
+}
+
+.btn-right {
+  margin-left: auto;
+}
+
 tbody tr.clickable {
   cursor: pointer;
 }

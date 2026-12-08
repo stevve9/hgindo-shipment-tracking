@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { HGIndoAgent } from "@/types/database";
 
@@ -175,13 +176,21 @@ export function HGIndoAgentManager({
 
       <div className="split">
         <div>
-          <div className="row" style={{ marginBottom: "12px" }}>
-            <input
-              style={{ maxWidth: "280px" }}
-              placeholder="Cari nama atau email"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+          <div
+            className="row"
+            style={{ marginBottom: "12px", justifyContent: "space-between" }}
+          >
+            <div className="search-wrap">
+              <Search size={14} strokeWidth={1.8} aria-hidden="true" />
+              <input
+                placeholder="Cari nama atau email"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <span className="mu" style={{ fontSize: "12.5px" }}>
+              {filtered.length} agen HGINDO
+            </span>
           </div>
 
           <div className="tw">
@@ -202,36 +211,39 @@ export function HGIndoAgentManager({
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((a) => (
-                    <tr
-                      key={a.idAgentHGIndo}
-                      className={`clickable${
-                        selectedId === a.idAgentHGIndo ? " sel" : ""
-                      }`}
-                      onClick={() => selectAgent(a)}
-                    >
-                      <td>
-                        <span className="mono">{a.idAgentHGIndo}</span>
-                      </td>
-                      <td>
-                        {a.namaHGIndo}{" "}
-                        {a.idAgentHGIndo === currentAgentId && (
-                          <span className="tag ok" style={{ marginLeft: "6px" }}>
-                            Anda
-                          </span>
-                        )}
-                      </td>
-                      <td>{a.emailHGIndo}</td>
-                      <td>{a.nomorTelepon}</td>
-                    </tr>
-                  ))
+                  filtered.map((a) => {
+                    const isSel = selectedId === a.idAgentHGIndo;
+                    return (
+                      <tr
+                        key={a.idAgentHGIndo}
+                        className={`clickable${isSel ? " sel" : ""}`}
+                        onClick={() => selectAgent(a)}
+                      >
+                        <td>
+                          <span className="mono">{a.idAgentHGIndo}</span>
+                        </td>
+                        <td>
+                          {isSel ? <b>{a.namaHGIndo}</b> : a.namaHGIndo}{" "}
+                          {a.idAgentHGIndo === currentAgentId && (
+                            <span
+                              className="tag ok"
+                              style={{ marginLeft: "6px" }}
+                            >
+                              Anda
+                            </span>
+                          )}
+                        </td>
+                        <td>{a.emailHGIndo}</td>
+                        <td>{a.nomorTelepon}</td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
           <p className="hint">
-            Menampilkan {filtered.length} dari {agents.length} agen HGINDO. Klik
-            baris untuk mengubah atau menghapus.
+            Klik baris untuk mengubah atau menghapus data agen HGINDO.
           </p>
         </div>
 
@@ -301,7 +313,7 @@ export function HGIndoAgentManager({
                 !confirmDelete && (
                   <button
                     type="button"
-                    className="btn danger"
+                    className="btn danger btn-right"
                     onClick={() => setConfirmDelete(true)}
                     disabled={saving}
                   >

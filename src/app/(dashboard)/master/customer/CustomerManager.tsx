@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Customer } from "@/types/database";
 
@@ -176,13 +177,21 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
 
       <div className="split">
         <div>
-          <div className="row" style={{ marginBottom: "12px" }}>
-            <input
-              style={{ maxWidth: "280px" }}
-              placeholder="Cari nama atau email"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+          <div
+            className="row"
+            style={{ marginBottom: "12px", justifyContent: "space-between" }}
+          >
+            <div className="search-wrap">
+              <Search size={14} strokeWidth={1.8} aria-hidden="true" />
+              <input
+                placeholder="Cari nama atau email"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <span className="mu" style={{ fontSize: "12.5px" }}>
+              {filtered.length} customer
+            </span>
           </div>
 
           <div className="tw">
@@ -203,29 +212,29 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((c) => (
-                    <tr
-                      key={c.idCustomer}
-                      className={`clickable${
-                        selectedId === c.idCustomer ? " sel" : ""
-                      }`}
-                      onClick={() => selectCustomer(c)}
-                    >
-                      <td>
-                        <span className="mono">{c.idCustomer}</span>
-                      </td>
-                      <td>{c.nama}</td>
-                      <td>{c.email}</td>
-                      <td>{c.nomorTelepon}</td>
-                    </tr>
-                  ))
+                  filtered.map((c) => {
+                    const isSel = selectedId === c.idCustomer;
+                    return (
+                      <tr
+                        key={c.idCustomer}
+                        className={`clickable${isSel ? " sel" : ""}`}
+                        onClick={() => selectCustomer(c)}
+                      >
+                        <td>
+                          <span className="mono">{c.idCustomer}</span>
+                        </td>
+                        <td>{isSel ? <b>{c.nama}</b> : c.nama}</td>
+                        <td>{c.email}</td>
+                        <td>{c.nomorTelepon}</td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
           <p className="hint">
-            Menampilkan {filtered.length} dari {customers.length} customer. Klik
-            baris untuk mengubah atau menghapus.
+            Klik baris untuk mengubah atau menghapus data customer.
           </p>
         </div>
 
@@ -301,7 +310,7 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
               {selectedId && !confirmDelete && (
                 <button
                   type="button"
-                  className="btn danger"
+                  className="btn danger btn-right"
                   onClick={() => setConfirmDelete(true)}
                   disabled={saving}
                 >
