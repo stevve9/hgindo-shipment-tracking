@@ -21,6 +21,9 @@ export default async function BerandaPage() {
           <p className="sub">Ringkasan shipment aktif per {todayLabel}.</p>
         </div>
         <div className="row">
+          <Link className="btn" href="/status/update">
+            Update status
+          </Link>
           <Link className="btn p" href="/booking/baru">
             Buat booking
           </Link>
@@ -28,25 +31,51 @@ export default async function BerandaPage() {
       </div>
 
       <div className="meta">
-        <div>
-          <b>{summary.activeShipmentCount}</b>
+        <Link href="/booking" className="meta-link">
+          <div className="meta-head">
+            <b>{summary.activeShipmentCount}</b>
+            <span className="meta-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </div>
           <span>Shipment aktif</span>
-        </div>
-        <div>
-          <b>{summary.sentPreAlertCount}</b>
+        </Link>
+        <Link href="/email/logs" className="meta-link">
+          <div className="meta-head">
+            <b>{summary.sentPreAlertCount}</b>
+            <span className="meta-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </div>
           <span>Pre-alert terkirim</span>
-        </div>
-        <div>
-          <b className="er">{summary.highRiskCount}</b>
+        </Link>
+        <Link href="/analisis-ai/high-risk" className="meta-link">
+          <div className="meta-head">
+            <b className="er">{summary.highRiskCount}</b>
+            <span className="meta-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </div>
           <span>Risiko demurrage tinggi</span>
-        </div>
-        <div>
-          <b className="wr">{summary.failedEmailCount}</b>
+        </Link>
+        <Link href="/email/logs" className="meta-link">
+          <div className="meta-head">
+            <b className="wr">{summary.failedEmailCount}</b>
+            <span className="meta-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </div>
           <span>Email gagal terkirim</span>
-        </div>
+        </Link>
       </div>
 
-      <h2>Perlu tindakan hari ini</h2>
+      <div className="section-head">
+        <h2>Perlu tindakan hari ini</h2>
+        <Link href="/analisis-ai/high-risk" className="section-link">
+          Monitor High-Risk →
+        </Link>
+      </div>
+
       <div className="tw">
         <table>
           <thead>
@@ -113,7 +142,7 @@ export default async function BerandaPage() {
       ) : (
         <ul className="tl">
           {summary.recentActivities.map((item) => (
-            <li key={item.id} className={item.isError ? "c" : "d"}>
+            <li key={item.id} className={item.isError ? "e" : "d"}>
               <span className={item.isError ? "er" : undefined}>
                 {item.title}
               </span>

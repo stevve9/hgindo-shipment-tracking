@@ -291,13 +291,48 @@ h2 {
   border-bottom: 1px solid var(--bd);
 }
 
-.meta div {
+.meta > div,
+.meta > a.meta-link {
   padding: 16px 16px 16px 0;
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 160ms ease;
 }
 
-.meta div + div {
+.meta > div + div,
+.meta > a.meta-link + a.meta-link {
   padding-left: 16px;
   border-left: 1px solid var(--bd);
+}
+
+.meta > a.meta-link:hover {
+  background: var(--s);
+  padding-left: 12px;
+}
+
+.meta > a.meta-link + a.meta-link:hover {
+  padding-left: 16px;
+}
+
+.meta-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meta-arrow {
+  font-size: 13px;
+  color: var(--t2);
+  opacity: 0;
+  transform: translate(-2px, 2px);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.meta a.meta-link:hover .meta-arrow {
+  opacity: 1;
+  transform: translate(0, 0);
 }
 
 .meta b {
@@ -357,6 +392,39 @@ tbody tr.clickable:hover td {
 .mono {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12.5px;
+}
+
+table a.mono {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+table a.mono:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 32px 0 12px;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.section-link {
+  font-size: 13px;
+  color: var(--t2);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.section-link:hover {
+  color: var(--tx);
 }
 
 h1.mono {
@@ -499,6 +567,11 @@ textarea {
 .tl li.c::before {
   background: var(--tx);
   box-shadow: 0 0 0 3px var(--bd);
+}
+
+.tl li.e::before {
+  background: var(--er);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--er) 20%, transparent);
 }
 
 .tl small {
