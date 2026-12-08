@@ -1,0 +1,422 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import type { ShipmentListItem } from "@/lib/booking-repository";
+import {
+  getNextValidTrackingStage,
+  TRACKING_STAGE_SEQUENCE,
+} from "@/lib/constants";
+import {
+  formatShortDate,
+  formatShortDateTime,
+  getRiskTagClass,
+  getShipmentStatusTagClass,
+} from "@/lib/format";
+import type {
+  AIPrediction,
+  Shipment,
+  TrackingStage,
+  TrackingStatusLog,
+} from "@/types/database";
+
+interface UpdateStatusClientProps {
+  initialItems: ShipmentListItem[];
+  initialLogs: TrackingStatusLog[];
+  defaultShipmentId?: string;
+  currentAgentName: string;
+}
+
+function getLocalDatetimeInputValue(): string {
+  const now = new Date();
+  const offsetMs = now.getTimezoneOffset() * 60 * 1000;
+  return new Date(now.getTime() - offsetMs).toISOString().slice(0, 16);
+}
+
+export function UpdateStatusClient({
+  initialItems,
+  initialLogs,
+  defaultShipmentId,
+  currentAgentName,
+}: UpdateStatusClientProps) {
+  const [items, setItems] = useState<ShipmentListItem[]>(initialItems);
+  const [logs, setLogs] = useState<TrackingStatusLog[]>(initialLogs);
+
+  const initialSelected =
+    items.find((i) => i.shipment.idShipment === defaultShipmentId)?.shipment
+      .idShipment ??
+    items.find((i) => i.shipment.statusTerakhir !== "Landing")?.shipment
+      .idShipment ??
+    items[0]?.shipment.idShipment ??
+    "";
+
+  const [selectedId, setSelectedId] = useState(initialSelected);
+
+  const selectedItem = useMemo(
+    () => items.find((i) => i.shipment.idShipment === selectedId) ?? null,
+    [items, selectedId]
+  );
+
+  const expectedNext = selectedItem
+    ? getNextValidTrackingStage(selectedItem.shipment.statusTerakhir)
+    : null;
+
+  const [tahapanStatus, setTahapanStatus] = useState<TrackingStage>(
+    expectedNext ?? "Landing"
+  );
+  const [lokasiAktual, setLokasiAktual] = useState(
+    selectedItem?.shipment.portOfDischarge ?? ""
+  );
+  const [tanggalWaktuAktual, setTanggalWaktuAktual] = useState(
+    getLocalDatetimeInputValue
+  );
+  const [updatedBy, setUpdatedBy] = useState(currentAgentName);
+  const [catatan, setCatatan] = useState("");
+
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [savedResult, setSavedResult] = useState<{
+    shipment: Shipment;
+    statusLog: TrackingStatusLog;
+    prediction: AIPrediction;
+  } | null>(null);
+
+  const selectedLogs = useMemo(
+    () =>
+      logs
+        .filter((l) => l.idShipment === selectedId)
+        .sort(
+          (a, b) =>
+            new Date(b.tanggalWaktuAktual).getTime() -
+            new Date(a.tanggalWaktuAktual).getTime()
+        ),
+    [logs, selectedId]
+  );
+
+  function handleSelectShipment(nextId: string) {
+    setSelectedId(nextId);
+    setError(null);
+    setSavedResult(null);
+
+    const found = items.find((i) => i.shipment.idShipment === nextId);
+    if (found) {
+      const next = getNextValidTrackingStage(found.shipment.statusTerakhir);
+      setTahapanStatus(next ?? "Landing");
+      if (next === "Received" || next === "Departure") {
+        setLokasiAktual(found.shipment.portOfLoading);
+      } else if (next === "Transit") {
+        setLokasiAktual(found.shipment.transitLocation || "");
+      } else {
+        setLokasiAktual(found.shipment.portOfDischarge);
+      }
+      setCatatan("");
+    }
+  }
+
+  function handleReset() {
+    setError(null);
+    setSavedResult(null);
+    setCatatan("");
+    setTanggalWaktuAktual(getLocalDatetimeInputValue());
+    if (expectedNext) {
+      setTahapanStatus(expectedNext);
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSavedResult(null);
+
+    if (!selectedItem) {
+      setError("Shipment wajib dipilih.");
+      return;
+    }
+
+    if (!expectedNext) {
+      setError(
+        "Shipment ini sudah berstatus Landing dan tidak dapat diperbarui lagi."
+      );
+      return;
+    }
+
+    if (tahapanStatus !== expectedNext) {
+      setError(
+        `Urutan status tidak valid atau data kosong. Tahapan berikutnya setelah "${selectedItem.shipment.statusTerakhir}" adalah "${expectedNext}".`
+      );
+      return;
+    }
+
+    if (!tanggalWaktuAktual || !lokasiAktual.trim()) {
+      setError("Tanggal/waktu aktual dan lokasi aktual wajib diisi.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await fetch("/api/status/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idShipment: selectedId,
+          tahapanStatus,
+          lokasiAktual: lokasiAktual.trim(),
+          tanggalWaktuAktual,
+          catatan: catatan.trim() || null,
+          updatedBy: updatedBy.trim(),
+        }),
+      });
+
+      const body = (await res.json()) as {
+        data?: {
+          shipment: Shipment;
+          statusLog: TrackingStatusLog;
+          prediction: AIPrediction;
+        };
+        error?: string;
+      };
+
+      if (!res.ok || !body.data) {
+        setError(body.error || "Gagal menyimpan pembaruan status.");
+        return;
+      }
+
+      const { shipment, statusLog, prediction } = body.data;
+      setItems((prev) =>
+        prev.map((item) =>
+          item.shipment.idShipment === shipment.idShipment
+            ? { ...item, shipment, latestPrediction: prediction }
+            : item
+        )
+      );
+      setLogs((prev) => [statusLog, ...prev]);
+      setSavedResult(body.data);
+      setCatatan("");
+
+      const following = getNextValidTrackingStage(shipment.statusTerakhir);
+      if (following) {
+        setTahapanStatus(following);
+      }
+    } catch {
+      setError("Terjadi gangguan koneksi saat menyimpan status.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const sequenceMismatch =
+    Boolean(selectedItem) &&
+    expectedNext !== null &&
+    tahapanStatus !== expectedNext;
+
+  return (
+    <div>
+      <div className="top">
+        <div>
+          <h1>Update Status Shipment</h1>
+          <p className="sub">
+            Tambahkan tahapan baru ke riwayat. Urutan status harus berurutan
+            (Received → Departure → Transit → Landing).
+          </p>
+        </div>
+        <div className="row" />
+      </div>
+
+      <div className="split">
+        <div>
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="f">
+              <label htmlFor="upd-shipment">Shipment</label>
+              <select
+                id="upd-shipment"
+                value={selectedId}
+                onChange={(e) => handleSelectShipment(e.target.value)}
+              >
+                {items.map((item) => (
+                  <option
+                    key={item.shipment.idShipment}
+                    value={item.shipment.idShipment}
+                  >
+                    {item.shipment.idShipment} ·{" "}
+                    {item.customer?.nama ?? item.shipment.idCustomer} (
+                    {item.shipment.statusTerakhir})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {selectedItem && (
+              <p className="mu" style={{ marginTop: "-6px" }}>
+                Status saat ini:{" "}
+                <span
+                  className={getShipmentStatusTagClass(
+                    selectedItem.shipment.statusTerakhir
+                  )}
+                >
+                  {selectedItem.shipment.statusTerakhir}
+                </span>
+                {expectedNext ? (
+                  <span style={{ marginLeft: "8px" }}>
+                    · Tahap berikutnya yang sah: <b>{expectedNext}</b>
+                  </span>
+                ) : (
+                  <span style={{ marginLeft: "8px" }}>
+                    · Pengiriman sudah selesai (Landing).
+                  </span>
+                )}
+              </p>
+            )}
+
+            {error && <div className="alert">{error}</div>}
+
+            <div className="g2">
+              <div className="f">
+                <label htmlFor="upd-stage">Tahapan status</label>
+                <select
+                  id="upd-stage"
+                  value={tahapanStatus}
+                  onChange={(e) =>
+                    setTahapanStatus(e.target.value as TrackingStage)
+                  }
+                  disabled={!expectedNext}
+                >
+                  {TRACKING_STAGE_SEQUENCE.map((stage) => (
+                    <option key={stage} value={stage}>
+                      {stage}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="f">
+                <label htmlFor="upd-loc">Lokasi aktual</label>
+                <input
+                  id="upd-loc"
+                  type="text"
+                  value={lokasiAktual}
+                  onChange={(e) => setLokasiAktual(e.target.value)}
+                  placeholder="Contoh: Rotterdam (NLRTM)"
+                  disabled={!expectedNext}
+                />
+              </div>
+
+              <div className="f">
+                <label htmlFor="upd-time">Tanggal &amp; waktu aktual</label>
+                <input
+                  id="upd-time"
+                  type="datetime-local"
+                  value={tanggalWaktuAktual}
+                  onChange={(e) => setTanggalWaktuAktual(e.target.value)}
+                  disabled={!expectedNext}
+                />
+              </div>
+
+              <div className="f">
+                <label htmlFor="upd-by">Diperbarui oleh</label>
+                <input
+                  id="upd-by"
+                  type="text"
+                  value={updatedBy}
+                  onChange={(e) => setUpdatedBy(e.target.value)}
+                  disabled={!expectedNext}
+                />
+              </div>
+            </div>
+
+            <div className="f">
+              <label htmlFor="upd-note">Catatan</label>
+              <textarea
+                id="upd-note"
+                value={catatan}
+                onChange={(e) => setCatatan(e.target.value)}
+                placeholder="Catatan kondisi kargo atau jadwal kapal/pesawat (opsional)"
+                disabled={!expectedNext}
+              />
+            </div>
+
+            <div className="row">
+              <button
+                type="submit"
+                className="btn p"
+                disabled={saving || !expectedNext}
+              >
+                {saving ? "Menyimpan..." : "Simpan status"}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={handleReset}
+                disabled={saving}
+              >
+                Batal
+              </button>
+            </div>
+          </form>
+
+          {savedResult && (
+            <div className="alert s" style={{ marginTop: "16px" }}>
+              Status <b>{savedResult.shipment.idShipment}</b> diperbarui ke{" "}
+              <b>{savedResult.statusLog.tahapanStatus}</b> dan prediksi AI
+              dihitung ulang (ETA:{" "}
+              {formatShortDate(savedResult.prediction.predictedETA)}, Risiko:{" "}
+              <span
+                className={getRiskTagClass(savedResult.prediction.riskCategory)}
+              >
+                {savedResult.prediction.riskCategory}
+              </span>
+              ).{" "}
+              <Link
+                href={`/status/pre-alert?shipment=${encodeURIComponent(
+                  savedResult.shipment.idShipment
+                )}&stage=${encodeURIComponent(
+                  savedResult.statusLog.tahapanStatus
+                )}`}
+              >
+                Kirim pre-alert ke customer →
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <div className="pane">
+          <h2 style={{ marginTop: 0 }}>Riwayat</h2>
+
+          {selectedLogs.length === 0 ? (
+            <p className="mu">
+              Belum ada riwayat tracking untuk shipment ini (status masih pada
+              tahap booking).
+            </p>
+          ) : (
+            <ul className="tl">
+              {selectedLogs.map((log, index) => (
+                <li key={log.idStatusLog} className={index === 0 ? "c" : "d"}>
+                  <b>{log.tahapanStatus}</b>
+                  <small>
+                    {log.lokasiAktual} ·{" "}
+                    {formatShortDateTime(log.tanggalWaktuAktual)}
+                    {log.catatan ? ` · ${log.catatan}` : ""}
+                  </small>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {!expectedNext && selectedItem && (
+            <div className="alert w">
+              Shipment ini sudah mencapai status <b>Landing</b>. Sesuai aturan
+              sistem, status tidak dapat diperbarui lagi.
+            </div>
+          )}
+
+          {sequenceMismatch && selectedItem && (
+            <div className="alert">
+              Urutan status tidak valid. Tahapan berikutnya setelah &ldquo;
+              {selectedItem.shipment.statusTerakhir}&rdquo; adalah &ldquo;
+              {expectedNext}&rdquo;.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

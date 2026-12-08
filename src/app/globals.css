@@ -1,0 +1,650 @@
+/**
+ * Design System HGINDO Shipment Tracking System
+ * Mengikuti persis token warna, tipografi, grid, tabel, form, timeline, dan
+ * komponen dari 18 file desain UI/UX Figma (hgindo-ui-figma), dengan layout
+ * responsif penuh (tanpa kunci lebar 1440px).
+ */
+
+:root {
+  --bg: #ffffff;
+  --s: #f4f4f5;
+  --tx: #09090b;
+  --t2: #71717a;
+  --bd: #e4e4e7;
+  --ac: #1d4ed8;
+  --on: #ffffff;
+  --ok: #15803d;
+  --wr: #b45309;
+  --er: #b91c1c;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #09090b;
+    --s: #121214;
+    --tx: #fafafa;
+    --t2: #a1a1aa;
+    --bd: rgba(255, 255, 255, 0.1);
+    --ac: #6b9bff;
+    --on: #09090b;
+    --ok: #4ade80;
+    --wr: #fbbf24;
+    --er: #f87171;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #09090b;
+  --s: #121214;
+  --tx: #fafafa;
+  --t2: #a1a1aa;
+  --bd: rgba(255, 255, 255, 0.1);
+  --ac: #6b9bff;
+  --on: #09090b;
+  --ok: #4ade80;
+  --wr: #fbbf24;
+  --er: #f87171;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--ac);
+}
+
+/* Shell aplikasi internal */
+.app {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100vh;
+}
+
+nav.sidebar {
+  border-right: 1px solid var(--bd);
+  background: var(--s);
+  padding: 20px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  padding: 0 8px 20px;
+  font-size: 15px;
+  color: var(--tx);
+  text-decoration: none;
+  display: block;
+}
+
+.brand small {
+  display: block;
+  color: var(--t2);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+nav.sidebar h6 {
+  margin: 18px 8px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--t2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+nav.sidebar a,
+nav.sidebar button.nav-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--tx);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+nav.sidebar a:hover,
+nav.sidebar button.nav-btn:hover {
+  background: var(--bd);
+}
+
+nav.sidebar a.on {
+  background: var(--tx);
+  color: var(--bg);
+  font-weight: 500;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 1px;
+}
+
+main {
+  padding: 32px 40px 64px;
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.sub {
+  color: var(--t2);
+  margin: 4px 0 0;
+  max-width: 65ch;
+}
+
+h2 {
+  font-size: 14px;
+  margin: 32px 0 12px;
+  letter-spacing: -0.01em;
+}
+
+/* Tombol */
+.btn {
+  font: inherit;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--bd);
+  background: var(--bg);
+  color: var(--tx);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:hover {
+  background: var(--s);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn.p {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: var(--on);
+}
+
+.btn.p:hover {
+  filter: brightness(1.08);
+  background: var(--ac);
+}
+
+.btn.danger {
+  color: var(--er);
+  border-color: var(--bd);
+}
+
+.btn.danger:hover {
+  border-color: var(--er);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Deretan metrik bergaris */
+.meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--bd);
+  border-bottom: 1px solid var(--bd);
+}
+
+.meta div {
+  padding: 16px 16px 16px 0;
+}
+
+.meta div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--bd);
+}
+
+.meta b {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.meta span {
+  color: var(--t2);
+  font-size: 13px;
+}
+
+/* Tabel */
+.tw {
+  overflow-x: auto;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--t2);
+  font-size: 12px;
+  padding: 9px 14px;
+  background: var(--s);
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 14px;
+  border-top: 1px solid var(--bd);
+  white-space: nowrap;
+}
+
+tr.sel td {
+  background: var(--s);
+}
+
+tbody tr.clickable {
+  cursor: pointer;
+}
+
+tbody tr.clickable:hover td {
+  background: var(--s);
+}
+
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+}
+
+h1.mono {
+  font-size: 22px;
+}
+
+/* Tag status & kategori risiko */
+.tag {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  display: inline-block;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.wr {
+  color: var(--wr);
+}
+
+.er {
+  color: var(--er);
+}
+
+.mu {
+  color: var(--t2);
+}
+
+/* Form */
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--tx);
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.f {
+  margin-bottom: 14px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--t2);
+  margin-top: 4px;
+}
+
+.g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.pane {
+  border-left: 1px solid var(--bd);
+  padding-left: 32px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.kv dt {
+  color: var(--t2);
+}
+
+.kv dd {
+  margin: 0;
+}
+
+/* Linimasa (Timeline) */
+.tl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tl li {
+  position: relative;
+  padding: 0 0 18px 22px;
+  border-left: 1px solid var(--bd);
+  margin-left: 4px;
+}
+
+.tl li::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bd);
+}
+
+.tl li.d::before {
+  background: var(--ac);
+}
+
+.tl li.c::before {
+  background: var(--tx);
+  box-shadow: 0 0 0 3px var(--bd);
+}
+
+.tl small {
+  color: var(--t2);
+  display: block;
+}
+
+/* Alert & Kotak Info */
+.alert {
+  border: 1px solid var(--bd);
+  border-left: 3px solid var(--er);
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 12px 0;
+  background: var(--bg);
+}
+
+.alert.w {
+  border-left-color: var(--wr);
+}
+
+.alert.s {
+  border-left-color: var(--ok);
+}
+
+.alert.info {
+  border-left-color: var(--ac);
+}
+
+.drop {
+  border: 1px dashed var(--bd);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  color: var(--t2);
+}
+
+/* Layout halaman publik & login */
+.bare {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+/* Tab Sign In / Sign Up mengikuti gaya minimalis */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--s);
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  font: inherit;
+  font-weight: 500;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+}
+
+.tabs button.on {
+  background: var(--bg);
+  color: var(--tx);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.mail {
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--s);
+  white-space: pre-line;
+  font-size: 13px;
+}
+
+.chip {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  padding: 1px 6px;
+  background: var(--s);
+}
+
+/* Landing Page (UI tambahan konsisten dengan design system) */
+.landing-nav {
+  border-bottom: 1px solid var(--bd);
+  padding: 14px 24px;
+}
+
+.landing-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.landing-hero {
+  padding: 64px 0 48px;
+}
+
+.landing-hero h1 {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  max-width: 22ch;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  border-top: 1px solid var(--bd);
+  padding-top: 32px;
+  margin-top: 32px;
+}
+
+.feature-item h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.feature-item p {
+  margin: 0;
+  color: var(--t2);
+  font-size: 13px;
+}
+
+.mode-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--bd);
+  color: var(--t2);
+  background: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  nav.sidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--bd);
+  }
+
+  main {
+    padding: 24px 16px;
+  }
+
+  .split,
+  .g2,
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pane {
+    border: 0;
+    padding: 0;
+  }
+
+  .meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media print {
+  nav.sidebar,
+  .no-print {
+    display: none !important;
+  }
+
+  .app {
+    display: block;
+  }
+
+  main {
+    padding: 0;
+  }
+}
