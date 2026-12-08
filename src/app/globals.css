@@ -249,6 +249,53 @@ h2 {
   min-height: 32px;
 }
 
+.btn.sm-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.track-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.track-step-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--bd);
+  margin-bottom: 6px;
+}
+
+.track-step-bar.done {
+  background: var(--ac);
+}
+
+.track-step-bar.active {
+  background: var(--wr);
+}
+
+.track-step-bar.done-final {
+  background: var(--ok);
+}
+
+.track-step-label {
+  font-size: 12px;
+  color: var(--t2);
+}
+
+.track-step-label.reached {
+  color: var(--tx);
+  font-weight: 500;
+}
+
+.track-step-label.current {
+  color: var(--tx);
+  font-weight: 600;
+}
+
 .nav-divider {
   width: 1px;
   height: 20px;

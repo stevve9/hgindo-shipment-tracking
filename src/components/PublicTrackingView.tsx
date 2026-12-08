@@ -1,6 +1,7 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { TRACKING_STAGE_SEQUENCE } from "@/lib/constants";
 import {
   formatShortDate,
   formatShortDateTime,
@@ -184,6 +185,10 @@ export function PublicTrackingView({
   const latestPosition =
     statusLogs[0]?.lokasiAktual ?? shipment.portOfLoading;
 
+  const activeStageIndex = TRACKING_STAGE_SEQUENCE.indexOf(
+    shipment.statusTerakhir as (typeof TRACKING_STAGE_SEQUENCE)[number]
+  );
+
   return (
     <div>
       {topBar}
@@ -220,10 +225,40 @@ export function PublicTrackingView({
         </div>
 
         <p className="sub">
-          {shipment.idShipment} · {shipment.moda} · {shipment.portOfLoading} →{" "}
+          {shipment.idShipment} · {shipment.portOfLoading} →{" "}
           {shipment.portOfDischarge}
-          {shipment.carrierName ? ` · ${shipment.carrierName}` : ""}
         </p>
+
+        <div className="track-stepper" aria-label="Progres pengiriman">
+          {TRACKING_STAGE_SEQUENCE.map((stage, idx) => {
+            const isReached = activeStageIndex >= idx;
+            const isCurrent = activeStageIndex === idx;
+            let barClass = "track-step-bar";
+            if (isCurrent) {
+              barClass +=
+                stage === "Landing"
+                  ? " done-final"
+                  : stage === "Transit"
+                  ? " active"
+                  : " done";
+            } else if (isReached) {
+              barClass += " done";
+            }
+
+            const labelClass = isCurrent
+              ? "track-step-label current"
+              : isReached
+              ? "track-step-label reached"
+              : "track-step-label";
+
+            return (
+              <div key={stage}>
+                <div className={barClass} />
+                <div className={labelClass}>{stage}</div>
+              </div>
+            );
+          })}
+        </div>
 
         <dl
           className="kv"
@@ -242,13 +277,17 @@ export function PublicTrackingView({
               ? formatShortDate(latestPrediction.predictedETA)
               : "Menunggu jadwal"}
           </dd>
-          {shipment.nomorAWB && (
+          <dt>Moda &amp; Carrier</dt>
+          <dd>
+            {shipment.moda} · {shipment.carrierName}
+          </dd>
+          {shipment.nomorAWB && !primaryRef.includes(shipment.nomorAWB) && (
             <>
               <dt>Nomor AWB</dt>
               <dd className="mono">{shipment.nomorAWB}</dd>
             </>
           )}
-          {shipment.nomorBL && (
+          {shipment.nomorBL && !primaryRef.includes(shipment.nomorBL) && (
             <>
               <dt>Nomor BL</dt>
               <dd className="mono">{shipment.nomorBL}</dd>
@@ -290,12 +329,13 @@ export function PublicTrackingView({
                 <th>Jenis</th>
                 <th>Nama file</th>
                 <th>Diunggah</th>
+                <th style={{ textAlign: "right" }}>Aksi</th>
               </tr>
             </thead>
             <tbody>
               {documents.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="mu">
+                  <td colSpan={4} className="mu">
                     Belum ada dokumen pengiriman yang tersedia.
                   </td>
                 </tr>
@@ -303,18 +343,25 @@ export function PublicTrackingView({
                 documents.map((doc) => (
                   <tr key={doc.idDocument}>
                     <td>{doc.jenisDokumen}</td>
-                    <td>
+                    <td className="mono">{doc.namaFile}</td>
+                    <td className="mu">{formatShortDate(doc.tanggalUpload)}</td>
+                    <td style={{ textAlign: "right" }}>
                       <a
+                        className="btn sm-btn"
                         href={`/api/track/document/${encodeURIComponent(
                           doc.idDocument
                         )}?token=${encodeURIComponent(signedToken)}`}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        {doc.namaFile}
+                        <Download
+                          size={13}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        Unduh
                       </a>
                     </td>
-                    <td>{formatShortDate(doc.tanggalUpload)}</td>
                   </tr>
                 ))
               )}
