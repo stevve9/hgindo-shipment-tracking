@@ -37,7 +37,7 @@ export default async function LandingPage() {
       </header>
 
       <div className="landing-inner" style={{ paddingBottom: "64px" }}>
-        <section className="landing-hero">
+        <section className="landing-hero page-enter">
           <p className="mu" style={{ margin: "0 0 12px", fontSize: "13px" }}>
             Freight Forwarding · AIR &amp; SEA · EXPORT &amp; IMPORT
           </p>
@@ -59,6 +59,7 @@ export default async function LandingPage() {
         </section>
 
         <section
+          className="page-enter delay-1 track-card"
           style={{
             border: "1px solid var(--bd)",
             borderRadius: "8px",
@@ -84,7 +85,7 @@ export default async function LandingPage() {
           </form>
         </section>
 
-        <section className="feature-grid">
+        <section className="feature-grid page-enter delay-2">
           <div className="feature-item">
             <h3>Booking &amp; Dokumen Terpusat</h3>
             <p>

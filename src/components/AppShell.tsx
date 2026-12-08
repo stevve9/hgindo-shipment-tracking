@@ -154,7 +154,9 @@ export function AppShell({ agent, mode, children }: AppShellProps) {
         </div>
       </nav>
 
-      <main>{children}</main>
+      <main key={pathname} className="page-enter">
+        {children}
+      </main>
     </div>
   );
 }
