@@ -455,6 +455,62 @@ tr.sel td:first-child {
   margin-left: auto;
 }
 
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.field-head label {
+  margin-bottom: 0;
+}
+
+.req {
+  color: var(--er);
+  margin-left: 2px;
+}
+
+.opt-tag {
+  font-size: 11.5px;
+  color: var(--t2);
+  font-weight: 400;
+}
+
+.field-muted {
+  opacity: 0.5;
+  transition: opacity 160ms ease;
+}
+
+.moda-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--s);
+  min-height: 38px;
+}
+
+.moda-toggle button {
+  font: inherit;
+  font-weight: 500;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.moda-toggle button.on {
+  background: var(--bg);
+  color: var(--tx);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
 tbody tr.clickable {
   cursor: pointer;
 }
