@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ShipmentListItem } from "@/lib/booking-repository";
@@ -56,12 +57,14 @@ export function BookingListClient({ items }: BookingListClientProps) {
       </div>
 
       <div className="row" style={{ marginBottom: "12px" }}>
-        <input
-          style={{ maxWidth: "280px" }}
-          placeholder="Cari ID, AWB, BL, atau customer"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="search-wrap">
+          <Search size={14} strokeWidth={1.8} aria-hidden="true" />
+          <input
+            placeholder="Cari ID, AWB, BL, atau customer"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
         <select
           style={{ width: "auto" }}
           value={modaFilter}
@@ -85,6 +88,19 @@ export function BookingListClient({ items }: BookingListClientProps) {
             </option>
           ))}
         </select>
+        {(search || modaFilter !== "ALL" || statusFilter !== "ALL") && (
+          <button
+            type="button"
+            className="btn sm-btn"
+            onClick={() => {
+              setSearch("");
+              setModaFilter("ALL");
+              setStatusFilter("ALL");
+            }}
+          >
+            Reset filter
+          </button>
+        )}
       </div>
 
       <div className="tw">
@@ -97,7 +113,7 @@ export function BookingListClient({ items }: BookingListClientProps) {
               <th>Rute</th>
               <th>Status</th>
               <th>Free time</th>
-              <th>Aksi</th>
+              <th style={{ textAlign: "right" }}>Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -110,6 +126,8 @@ export function BookingListClient({ items }: BookingListClientProps) {
             ) : (
               filtered.map((item) => {
                 const { shipment, customer } = item;
+                const needsConfirm =
+                  shipment.statusTerakhir === "Booking Dibuat";
                 return (
                   <tr key={shipment.idShipment}>
                     <td>
@@ -138,17 +156,14 @@ export function BookingListClient({ items }: BookingListClientProps) {
                       </span>
                     </td>
                     <td>{shipment.freeTimeDays} hari</td>
-                    <td>
+                    <td style={{ textAlign: "right" }}>
                       <Link
+                        className={needsConfirm ? "btn p sm-btn" : "btn sm-btn"}
                         href={`/booking/${shipment.idShipment}${
-                          shipment.statusTerakhir === "Booking Dibuat"
-                            ? "#konfirmasi"
-                            : ""
+                          needsConfirm ? "#konfirmasi" : ""
                         }`}
                       >
-                        {shipment.statusTerakhir === "Booking Dibuat"
-                          ? "Konfirmasi"
-                          : "Detail"}
+                        {needsConfirm ? "Konfirmasi" : "Detail"}
                       </Link>
                     </td>
                   </tr>
