@@ -18,9 +18,6 @@ export default async function LandingPage() {
           </Link>
 
           <div className="row" style={{ alignItems: "center" }}>
-            <Link href="/track" className="btn">
-              Lacak Pengiriman
-            </Link>
             {session ? (
               <Link href="/beranda" className="btn p">
                 Buka Beranda ({session.agent.namaHGIndo})
@@ -47,15 +44,6 @@ export default async function LandingPage() {
             otomatis ke customer, pantau prediksi keterlambatan berbasis AI, dan
             cegah biaya demurrage dalam satu platform terpadu.
           </p>
-
-          <div className="row" style={{ marginTop: "24px" }}>
-            <Link href={session ? "/beranda" : "/login"} className="btn p">
-              {session ? "Masuk ke Sistem Internal" : "Login Agen HGINDO"}
-            </Link>
-            <Link href="/track" className="btn">
-              Portal Tracking Customer (Tanpa Login)
-            </Link>
-          </div>
         </section>
 
         <section
