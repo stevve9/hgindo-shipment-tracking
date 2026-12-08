@@ -185,6 +185,8 @@ h2 {
 .btn {
   font: inherit;
   font-weight: 500;
+  line-height: 1.25;
+  min-height: 38px;
   padding: 8px 14px;
   border-radius: 6px;
   border: 1px solid var(--bd);
@@ -229,6 +231,26 @@ h2 {
 
 .btn.danger:hover {
   border-color: var(--er);
+}
+
+.btn.icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.btn.icon-btn.sm {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--bd);
+  margin: 0 2px;
 }
 
 .row {
@@ -554,12 +576,13 @@ textarea {
 /* Landing Page (UI tambahan konsisten dengan design system) */
 .landing-nav {
   border-bottom: 1px solid var(--bd);
-  padding: 14px 24px;
+  padding: 14px 0;
 }
 
 .landing-inner {
   max-width: 1040px;
   margin: 0 auto;
+  padding-inline: 24px;
 }
 
 .landing-hero {

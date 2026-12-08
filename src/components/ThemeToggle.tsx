@@ -1,11 +1,18 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  compact?: boolean;
+}
+
+export function ThemeToggle({ compact = false }: ThemeToggleProps) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const saved = window.localStorage.getItem("hgindo-theme");
     if (saved === "dark" || saved === "light") {
       document.documentElement.setAttribute("data-theme", saved);
@@ -22,15 +29,22 @@ export function ThemeToggle() {
     setTheme(next);
   }
 
+  const label =
+    theme === "dark" ? "Ubah ke tema terang" : "Ubah ke tema gelap";
+
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className="btn"
-      style={{ padding: "4px 10px", fontSize: "12px" }}
-      title="Ubah tema terang/gelap"
+      className={`btn icon-btn${compact ? " sm" : ""}`}
+      aria-label={label}
+      title={label}
     >
-      {theme === "dark" ? "Tema Terang" : "Tema Gelap"}
+      {mounted && theme === "dark" ? (
+        <Sun size={16} strokeWidth={1.75} aria-hidden="true" />
+      ) : (
+        <Moon size={16} strokeWidth={1.75} aria-hidden="true" />
+      )}
     </button>
   );
 }

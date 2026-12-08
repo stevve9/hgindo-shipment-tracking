@@ -138,19 +138,19 @@ export function AppShell({ agent, mode, children }: AppShellProps) {
         <div
           style={{
             marginTop: "auto",
-            paddingTop: "20px",
+            paddingTop: "14px",
+            marginInline: "4px",
+            borderTop: "1px solid var(--bd)",
             display: "flex",
-            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "space-between",
             gap: "8px",
-            paddingInline: "8px",
           }}
         >
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <span className="mode-badge">
-              {mode === "supabase" ? "Supabase Live" : "Mode Demo Lokal"}
-            </span>
-          </div>
-          <ThemeToggle />
+          <span className="mode-badge">
+            {mode === "supabase" ? "Supabase Live" : "Mode Demo Lokal"}
+          </span>
+          <ThemeToggle compact />
         </div>
       </nav>
 

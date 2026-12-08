@@ -43,7 +43,7 @@ export function PublicTrackingView({
           </>
         )}
       </div>
-      <ThemeToggle />
+      <ThemeToggle compact />
     </div>
   );
 

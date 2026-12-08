@@ -10,15 +10,14 @@ export default async function LandingPage() {
       <header className="landing-nav">
         <div
           className="landing-inner row"
-          style={{ justifyContent: "space-between" }}
+          style={{ justifyContent: "space-between", alignItems: "center" }}
         >
           <Link href="/" className="brand" style={{ padding: 0 }}>
             HGIndo
             <small>PT Hubungan Global Indonesia</small>
           </Link>
 
-          <div className="row">
-            <ThemeToggle />
+          <div className="row" style={{ alignItems: "center" }}>
             <Link href="/track" className="btn">
               Lacak Pengiriman
             </Link>
@@ -31,11 +30,13 @@ export default async function LandingPage() {
                 Masuk Agen
               </Link>
             )}
+            <span className="nav-divider" aria-hidden="true" />
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
-      <div className="landing-inner" style={{ padding: "0 24px 64px" }}>
+      <div className="landing-inner" style={{ paddingBottom: "64px" }}>
         <section className="landing-hero">
           <p className="mu" style={{ margin: "0 0 12px", fontSize: "13px" }}>
             Freight Forwarding · AIR &amp; SEA · EXPORT &amp; IMPORT
