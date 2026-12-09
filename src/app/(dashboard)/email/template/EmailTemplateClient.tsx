@@ -12,6 +12,23 @@ interface EmailTemplateClientProps {
   initialTemplates: EmailTemplate[];
 }
 
+const SAMPLE_PLACEHOLDER_VALUES: Record<string, string> = {
+  "{{nama_customer}}": "PT Sinar Mulia Tekstil",
+  "{{nomor_booking}}": "SHP-2026-0001",
+  "{{rute}}": "Tanjung Priok (IDJKT) → Rotterdam (NLRTM)",
+  "{{eta}}": "16 Des 2026",
+  "{{nomor_awb_bl}}": "HLCUJKT261104412",
+  "{{lokasi}}": "Singapura (SGSIN)",
+};
+
+function renderSampleText(raw: string): string {
+  let out = raw;
+  for (const [token, val] of Object.entries(SAMPLE_PLACEHOLDER_VALUES)) {
+    out = out.split(token).join(val);
+  }
+  return out;
+}
+
 export function EmailTemplateClient({
   initialTemplates,
 }: EmailTemplateClientProps) {
@@ -50,6 +67,12 @@ export function EmailTemplateClient({
     return EMAIL_TEMPLATE_STAGES.filter((s) => !used.has(s));
   }, [templates]);
 
+  const sampleSubject = useMemo(
+    () => renderSampleText(emailSubject),
+    [emailSubject]
+  );
+  const sampleBody = useMemo(() => renderSampleText(emailBody), [emailBody]);
+
   function selectTemplate(tpl: EmailTemplate) {
     setSelectedId(tpl.idTemplate);
     setNamaTemplate(tpl.namaTemplate);
@@ -68,6 +91,19 @@ export function EmailTemplateClient({
     setEmailBody("");
     setError(null);
     setSuccess(null);
+  }
+
+  function handleCancel() {
+    if (selectedId) {
+      const current = templates.find((t) => t.idTemplate === selectedId);
+      if (current) {
+        selectTemplate(current);
+        return;
+      }
+    }
+    if (templates[0]) {
+      selectTemplate(templates[0]);
+    }
   }
 
   function insertPlaceholder(token: string) {
@@ -147,19 +183,15 @@ export function EmailTemplateClient({
           </p>
         </div>
         <div className="row">
-          <button
-            type="button"
-            className="btn p"
-            onClick={startCreate}
-            disabled={availableUnusedStages.length === 0}
-            title={
-              availableUnusedStages.length === 0
-                ? "Semua 5 tahapan status baku sudah memiliki template"
-                : "Buat template untuk tahapan yang belum terisi"
-            }
-          >
-            Template baru
-          </button>
+          {availableUnusedStages.length > 0 ? (
+            <button type="button" className="btn p" onClick={startCreate}>
+              Template baru
+            </button>
+          ) : (
+            <span className="mode-badge" style={{ padding: "5px 10px", fontSize: "12px" }}>
+              {templates.length} / {EMAIL_TEMPLATE_STAGES.length} tahap terisi
+            </span>
+          )}
         </div>
       </div>
 
@@ -195,9 +227,17 @@ export function EmailTemplateClient({
             </table>
           </div>
           <p className="hint">
-            5 tahapan baku: Booking, Received, Departure, Transit, Landing. Klik
-            baris untuk mengubah subjek atau isi template.
+            Klik baris untuk mengubah subjek atau isi template tahapan tersebut.
           </p>
+
+          <h2>Pratinjau cepat (contoh data)</h2>
+          <div className="mail-card">
+            <div className="mail-head">
+              <span className="mail-head-label">Subjek</span>
+              <b>{sampleSubject || "—"}</b>
+            </div>
+            <div className="mail-body">{sampleBody || "—"}</div>
+          </div>
         </div>
 
         <div className="pane">
@@ -252,7 +292,7 @@ export function EmailTemplateClient({
               <label htmlFor="tpl-body">Isi email</label>
               <textarea
                 id="tpl-body"
-                style={{ minHeight: "150px" }}
+                style={{ minHeight: "190px" }}
                 value={emailBody}
                 onChange={(e) => setEmailBody(e.target.value)}
                 placeholder="Yth. {{nama_customer}}, ..."
@@ -287,9 +327,19 @@ export function EmailTemplateClient({
               </div>
             )}
 
-            <button type="submit" className="btn p" disabled={saving}>
-              {saving ? "Menyimpan..." : "Simpan template"}
-            </button>
+            <div className="row">
+              <button type="submit" className="btn p" disabled={saving}>
+                {saving ? "Menyimpan..." : "Simpan template"}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={handleCancel}
+                disabled={saving}
+              >
+                Batal
+              </button>
+            </div>
           </form>
         </div>
       </div>
