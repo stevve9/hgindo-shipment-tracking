@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { BrandMark } from "@/components/BrandMark";
 
 interface LoginFormProps {
   mode: "supabase" | "demo";
@@ -79,9 +80,12 @@ export function LoginForm({ mode }: LoginFormProps) {
   return (
     <div className="login">
       <div className="login-card">
-        <div className="brand" style={{ padding: "0 0 20px", fontSize: "18px" }}>
-          Sistem Informasi HGIndo
-          <small>PT Hubungan Global Indonesia</small>
+        <div className="brand" style={{ padding: "0 0 20px" }}>
+          <BrandMark
+            title="Sistem Informasi HGIndo"
+            subtitle="PT Hubungan Global Indonesia"
+            size="lg"
+          />
         </div>
 
         <div className="tabs" role="tablist" aria-label="Mode autentikasi">

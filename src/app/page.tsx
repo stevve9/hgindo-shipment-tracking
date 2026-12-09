@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getCurrentAgent } from "@/lib/auth";
 
@@ -13,8 +14,10 @@ export default async function LandingPage() {
           style={{ justifyContent: "space-between", alignItems: "center" }}
         >
           <Link href="/" className="brand" style={{ padding: 0 }}>
-            HGIndo
-            <small>PT Hubungan Global Indonesia</small>
+            <BrandMark
+              title="HGIndo"
+              subtitle="PT Hubungan Global Indonesia"
+            />
           </Link>
 
           <div className="row" style={{ alignItems: "center" }}>

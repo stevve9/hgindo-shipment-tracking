@@ -1,5 +1,6 @@
 import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TRACKING_STAGE_SEQUENCE } from "@/lib/constants";
 import {
@@ -76,8 +77,9 @@ export function PublicTrackingView({
       <div>
         {topBar}
         <div className="bare">
-          <div className="row mu" style={{ marginBottom: "24px" }}>
-            <b style={{ color: "var(--tx)" }}>HGIndo</b> Pelacakan pengiriman
+          <div className="row mu" style={{ marginBottom: "24px", gap: "10px" }}>
+            <BrandMark title="HGIndo" size="sm" />
+            <span>Pelacakan pengiriman</span>
           </div>
 
           <h1>Tautan tidak valid</h1>
@@ -129,8 +131,9 @@ export function PublicTrackingView({
       <div>
         {topBar}
         <div className="bare">
-          <div className="row mu" style={{ marginBottom: "24px" }}>
-            <b style={{ color: "var(--tx)" }}>HGIndo</b> Pelacakan pengiriman
+          <div className="row mu" style={{ marginBottom: "24px", gap: "10px" }}>
+            <BrandMark title="HGIndo" size="sm" />
+            <span>Pelacakan pengiriman</span>
           </div>
 
           <h1>Lacak Pengiriman</h1>
@@ -193,8 +196,9 @@ export function PublicTrackingView({
     <div>
       {topBar}
       <div className="bare">
-        <div className="row mu" style={{ marginBottom: "24px" }}>
-          <b style={{ color: "var(--tx)" }}>HGIndo</b> Pelacakan pengiriman
+        <div className="row mu" style={{ marginBottom: "24px", gap: "10px" }}>
+          <BrandMark title="HGIndo" size="sm" />
+          <span>Pelacakan pengiriman</span>
         </div>
 
         <form

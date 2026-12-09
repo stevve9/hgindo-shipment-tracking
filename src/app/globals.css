@@ -107,6 +107,34 @@ nav.sidebar {
   letter-spacing: 0;
 }
 
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--bd);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+}
+
 nav.sidebar h6 {
   margin: 18px 8px 6px;
   font-size: 11px;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { HGIndoAgent } from "@/types/database";
+import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface AppShellProps {
@@ -98,8 +99,10 @@ export function AppShell({ agent, mode, children }: AppShellProps) {
       <nav className="sidebar" aria-label="Navigasi utama">
         <div>
           <Link href="/beranda" className="brand">
-            HGIndo
-            <small>Sistem Informasi Logistik</small>
+            <BrandMark
+              title="HGIndo"
+              subtitle="Sistem Informasi Logistik"
+            />
           </Link>
 
           <Link
