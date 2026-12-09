@@ -60,3 +60,8 @@ Buka browser ke [http://localhost:3000](http://localhost:3000).
    - `NEXT_PUBLIC_APP_URL` (contoh: `https://hgindo-tracking.vercel.app`)
 4. Klik **Deploy**.
 5. *Catatan penting*: Project Supabase paket gratis akan jeda (*pause*) setelah ~1 minggu tidak ada aktivitas — pastikan mengaktifkannya kembali dari dashboard Supabase sebelum sesi demo.
+
+---
+
+## Pengujian UAT & Panduan Demo
+Lihat checklist lengkap pengujian fungsional seluruh 14 Use Case (jalur sukses & kondisi gagal) serta skenario presentasi 5–7 menit pada dokumen [`docs/UAT_DAN_PANDUAN_DEMO.md`](docs/UAT_DAN_PANDUAN_DEMO.md).
