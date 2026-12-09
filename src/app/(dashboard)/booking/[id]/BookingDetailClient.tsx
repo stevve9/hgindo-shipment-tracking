@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { ShipmentDetailData } from "@/lib/booking-repository";
@@ -21,6 +22,7 @@ interface BookingDetailClientProps {
   initialDetail: ShipmentDetailData;
   overseasAgents: OverseasAgent[];
   initialConfirmationPreview: { subject: string; body: string } | null;
+  trackingUrl: string;
   justCreated?: boolean;
 }
 
@@ -28,6 +30,7 @@ export function BookingDetailClient({
   initialDetail,
   overseasAgents,
   initialConfirmationPreview,
+  trackingUrl,
   justCreated,
 }: BookingDetailClientProps) {
   const [shipment, setShipment] = useState<Shipment>(initialDetail.shipment);
@@ -69,7 +72,20 @@ export function BookingDetailClient({
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [confirmSuccess, setConfirmSuccess] = useState<string | null>(null);
 
+  const [copiedLink, setCopiedLink] = useState(false);
+
   const { customer, agentHGIndo, latestPrediction } = initialDetail;
+
+  async function handleCopyTrackingLink() {
+    if (!trackingUrl) return;
+    try {
+      await navigator.clipboard.writeText(trackingUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Abaikan bila clipboard API dibatasi browser
+    }
+  }
 
   function validatePickedFile(file: File | null): string | null {
     if (!file) return "Pilih berkas dokumen terlebih dahulu.";
@@ -248,6 +264,13 @@ export function BookingDetailClient({
     ? `${shipment.portOfLoading} → ${shipment.portOfDischarge}, transit ${shipment.transitLocation}`
     : `${shipment.portOfLoading} → ${shipment.portOfDischarge}`;
 
+  const confirmSubject =
+    initialConfirmationPreview?.subject ??
+    `[HGINDO] Konfirmasi Booking ${shipment.idShipment}`;
+  const confirmBody =
+    initialConfirmationPreview?.body ??
+    `Yth. ${customer?.nama ?? "Customer"},\nBooking Anda telah kami konfirmasi.`;
+
   return (
     <div>
       <div className="top">
@@ -295,7 +318,9 @@ export function BookingDetailClient({
           <dl className="kv">
             <dt>Status</dt>
             <dd>
-              <span className={getShipmentStatusTagClass(shipment.statusTerakhir)}>
+              <span
+                className={getShipmentStatusTagClass(shipment.statusTerakhir)}
+              >
                 {shipment.statusTerakhir}
               </span>
             </dd>
@@ -321,12 +346,13 @@ export function BookingDetailClient({
                   <th>Jenis</th>
                   <th>File</th>
                   <th>Diunggah</th>
+                  <th style={{ textAlign: "right" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {documents.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="mu">
+                    <td colSpan={4} className="mu">
                       Belum ada dokumen yang diunggah.
                     </td>
                   </tr>
@@ -334,18 +360,27 @@ export function BookingDetailClient({
                   documents.map((doc) => (
                     <tr key={doc.idDocument}>
                       <td>{doc.jenisDokumen}</td>
-                      <td>
+                      <td className="mono">{doc.namaFile}</td>
+                      <td className="mu">
+                        {formatShortDate(doc.tanggalUpload)}
+                      </td>
+                      <td style={{ textAlign: "right" }}>
                         <a
+                          className="btn sm-btn"
                           href={`/api/documents/${encodeURIComponent(
                             doc.idDocument
                           )}`}
                           target="_blank"
                           rel="noreferrer"
                         >
-                          {doc.namaFile}
+                          <Download
+                            size={13}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                          Unduh
                         </a>
                       </td>
-                      <td>{formatShortDate(doc.tanggalUpload)}</td>
                     </tr>
                   ))
                 )}
@@ -427,18 +462,14 @@ export function BookingDetailClient({
           {confirmError && <div className="alert">{confirmError}</div>}
           {confirmSuccess && <div className="alert s">{confirmSuccess}</div>}
 
-          <p className="hint" style={{ marginBottom: "8px" }}>
-            Penerima: <b>{customer?.email ?? "—"}</b>
-          </p>
-
-          <div className="mail">
-            <b>
-              {initialConfirmationPreview?.subject ??
-                `[HGINDO] Konfirmasi Booking ${shipment.idShipment}`}
-            </b>
-            {"\n\n"}
-            {initialConfirmationPreview?.body ??
-              `Yth. ${customer?.nama ?? "Customer"},\nBooking Anda telah kami konfirmasi.`}
+          <div className="mail-card">
+            <div className="mail-head">
+              <span className="mail-head-label">Kepada</span>
+              <span>{customer?.email ?? "—"}</span>
+              <span className="mail-head-label">Subjek</span>
+              <b>{confirmSubject}</b>
+            </div>
+            <div className="mail-body">{confirmBody}</div>
           </div>
 
           <div className="row" style={{ marginTop: "12px" }}>
@@ -468,7 +499,7 @@ export function BookingDetailClient({
                 {emailLogs.slice(0, 4).map((log) => (
                   <li
                     key={log.idEmailLog}
-                    className={log.deliveryStatus === "Terkirim" ? "d" : "c"}
+                    className={log.deliveryStatus === "Terkirim" ? "d" : "e"}
                   >
                     <b
                       className={
@@ -542,17 +573,65 @@ export function BookingDetailClient({
               <dd>{latestPrediction.estimatedDelayDays} hari</dd>
               <dt>Skor risiko</dt>
               <dd>
-                {Number(latestPrediction.delayRiskScore).toFixed(2)} ·{" "}
+                {Number(latestPrediction.delayRiskScore)
+                  .toFixed(2)
+                  .replace(".", ",")}{" "}
+                ·{" "}
                 <span className={getRiskTagClass(latestPrediction.riskCategory)}>
                   {latestPrediction.riskCategory}
                 </span>
               </dd>
               <dt>Free time sisa</dt>
-              <dd>{latestPrediction.remainingFreeTime} hari</dd>
+              <dd>
+                <b
+                  className={
+                    latestPrediction.remainingFreeTime <= 1
+                      ? "er"
+                      : latestPrediction.remainingFreeTime === 2
+                      ? "wr"
+                      : undefined
+                  }
+                >
+                  {latestPrediction.remainingFreeTime} hari
+                </b>
+              </dd>
             </dl>
           ) : (
             <p className="mu">Belum ada hasil prediksi AI.</p>
           )}
+
+          <h2>Tautan Tracking Customer</h2>
+          <div className="track-url-box mono" title={trackingUrl}>
+            {trackingUrl}
+          </div>
+          <div className="row" style={{ marginTop: "10px" }}>
+            <button
+              type="button"
+              className="btn sm-btn"
+              onClick={handleCopyTrackingLink}
+            >
+              {copiedLink ? (
+                <>
+                  <Check size={13} strokeWidth={1.8} aria-hidden="true" />
+                  Tersalin
+                </>
+              ) : (
+                <>
+                  <Copy size={13} strokeWidth={1.8} aria-hidden="true" />
+                  Salin tautan
+                </>
+              )}
+            </button>
+            <a
+              href={trackingUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn sm-btn"
+            >
+              Buka portal
+              <ExternalLink size={13} strokeWidth={1.8} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </div>

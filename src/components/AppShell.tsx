@@ -1,8 +1,9 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { HGIndoAgent } from "@/types/database";
 import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
@@ -75,6 +76,12 @@ export function AppShell({ agent, mode, children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Tutup menu mobile otomatis setiap kali berpindah halaman
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -89,7 +96,10 @@ export function AppShell({ agent, mode, children }: AppShellProps) {
 
   function isActive(href: string) {
     if (href === "/booking") {
-      return pathname === "/booking" || (pathname.startsWith("/booking/") && pathname !== "/booking/baru");
+      return (
+        pathname === "/booking" ||
+        (pathname.startsWith("/booking/") && pathname !== "/booking/baru")
+      );
     }
     return pathname === href;
   }
@@ -97,13 +107,43 @@ export function AppShell({ agent, mode, children }: AppShellProps) {
   return (
     <div className="app">
       <nav className="sidebar" aria-label="Navigasi utama">
-        <div>
-          <Link href="/beranda" className="brand">
+        {/* Bar atas ringkas khusus layar HP (< 900px) */}
+        <div className="mobile-bar">
+          <Link href="/beranda" className="brand" style={{ padding: 0 }}>
             <BrandMark
               title="HGIndo"
               subtitle="Sistem Informasi Logistik"
+              size="sm"
             />
           </Link>
+          <div className="row" style={{ gap: "6px" }}>
+            <ThemeToggle compact />
+            <button
+              type="button"
+              className="btn icon-btn sm"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? (
+                <X size={16} strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <Menu size={16} strokeWidth={1.8} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Isi menu sidebar (selalu tampil di desktop, lipat di HP) */}
+        <div className={`sidebar-body${mobileMenuOpen ? " open" : ""}`}>
+          <div className="sidebar-desktop-brand">
+            <Link href="/beranda" className="brand">
+              <BrandMark
+                title="HGIndo"
+                subtitle="Sistem Informasi Logistik"
+              />
+            </Link>
+          </div>
 
           <Link
             href="/beranda"
@@ -136,24 +176,25 @@ export function AppShell({ agent, mode, children }: AppShellProps) {
           >
             {signingOut ? "Keluar..." : `Keluar (${agent.namaHGIndo})`}
           </button>
-        </div>
 
-        <div
-          style={{
-            marginTop: "auto",
-            paddingTop: "14px",
-            marginInline: "4px",
-            borderTop: "1px solid var(--bd)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "8px",
-          }}
-        >
-          <span className="mode-badge">
-            {mode === "supabase" ? "Supabase Live" : "Mode Demo Lokal"}
-          </span>
-          <ThemeToggle compact />
+          <div
+            className="sidebar-footer"
+            style={{
+              marginTop: "auto",
+              paddingTop: "14px",
+              marginInline: "4px",
+              borderTop: "1px solid var(--bd)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+            }}
+          >
+            <span className="mode-badge">
+              {mode === "supabase" ? "Supabase Live" : "Mode Demo Lokal"}
+            </span>
+            <ThemeToggle compact />
+          </div>
         </div>
       </nav>
 

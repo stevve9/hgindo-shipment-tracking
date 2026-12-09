@@ -833,6 +833,23 @@ textarea {
   max-width: 380px;
 }
 
+.login-theme-corner {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 10;
+}
+
+.mobile-bar {
+  display: none;
+}
+
+.sidebar-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 /* Tab Sign In / Sign Up mengikuti gaya minimalis */
 .tabs {
   display: grid;
@@ -977,10 +994,40 @@ textarea {
   }
 
   nav.sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 30;
     height: auto;
+    padding: 10px 16px;
     border-right: 0;
     border-bottom: 1px solid var(--bd);
+  }
+
+  .mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sidebar-desktop-brand {
+    display: none;
+  }
+
+  .sidebar-body {
+    display: none;
+    padding-top: 12px;
+    margin-top: 10px;
+    border-top: 1px solid var(--bd);
+  }
+
+  .sidebar-body.open {
+    display: flex;
+    animation: hgAlertIn 180ms ease both;
+  }
+
+  .sidebar-footer {
+    margin-top: 14px !important;
   }
 
   main {

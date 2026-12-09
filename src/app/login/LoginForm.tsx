@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface LoginFormProps {
   mode: "supabase" | "demo";
@@ -78,7 +79,10 @@ export function LoginForm({ mode }: LoginFormProps) {
   }
 
   return (
-    <div className="login">
+    <div className="login" style={{ position: "relative" }}>
+      <div className="login-theme-corner">
+        <ThemeToggle compact />
+      </div>
       <div className="login-card">
         <div className="brand" style={{ padding: "0 0 20px" }}>
           <BrandMark

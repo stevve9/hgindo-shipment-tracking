@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getShipmentDetail } from "@/lib/booking-repository";
 import { renderEmailFromTemplate } from "@/lib/email-service";
 import { listOverseasAgents } from "@/lib/repository";
+import { buildPublicTrackingUrl } from "@/lib/tracking-token";
 import { BookingDetailClient } from "./BookingDetailClient";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,8 @@ export default async function DetailBookingPage({
         })
       : null;
 
+  const trackingUrl = buildPublicTrackingUrl(detail.shipment.idShipment);
+
   return (
     <div>
       <div style={{ marginBottom: "14px" }}>
@@ -59,6 +62,7 @@ export default async function DetailBookingPage({
               }
             : null
         }
+        trackingUrl={trackingUrl}
         justCreated={created === "1"}
       />
     </div>

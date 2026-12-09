@@ -1,8 +1,14 @@
+import fs from "fs";
+import path from "path";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 import { listShipmentsWithPredictions } from "@/lib/ai-repository";
-import { formatShortDate, formatShortRoute } from "@/lib/format";
+import {
+  formatShortDate,
+  formatShortDateTime,
+  formatShortRoute,
+} from "@/lib/format";
 
 /**
  * Layanan Laporan Pengiriman (UC-13) & Laporan Demurrage Risk (UC-14).
@@ -169,6 +175,17 @@ export async function queryDemurrageReport(
   return { ok: true, rows };
 }
 
+function loadHgindoIconDataUri(): string | null {
+  try {
+    const iconPath = path.join(process.cwd(), "public", "hgindo-icon.png");
+    if (!fs.existsSync(iconPath)) return null;
+    const base64 = fs.readFileSync(iconPath).toString("base64");
+    return `data:image/png;base64,${base64}`;
+  } catch {
+    return null;
+  }
+}
+
 export function generatePdfBuffer(params: {
   title: string;
   subtitle: string;
@@ -176,20 +193,71 @@ export function generatePdfBuffer(params: {
   body: (string | number)[][];
 }): Buffer {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+
+  const iconDataUri = loadHgindoIconDataUri();
+  const textStartX = iconDataUri ? 28 : 14;
+
+  if (iconDataUri) {
+    doc.addImage(iconDataUri, "PNG", 14, 11, 11, 11);
+  }
+
+  // Kop resmi PT HGINDO
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
+  doc.setTextColor(82, 82, 91);
+  doc.text("PT HUBUNGAN GLOBAL INDONESIA (HGINDO)", textStartX, 14.5);
 
   doc.setFontSize(14);
-  doc.text(`PT HGINDO — ${params.title}`, 14, 16);
-  doc.setFontSize(10);
-  doc.setTextColor(100);
-  doc.text(params.subtitle, 14, 22);
+  doc.setTextColor(9, 9, 11);
+  doc.text(params.title, textStartX, 20.5);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
+  doc.setTextColor(82, 82, 91);
+  doc.text(params.subtitle, textStartX, 25.5);
+
+  // Tanggal cetak di pojok kanan atas
+  const printedLabel = `Dicetak: ${formatShortDateTime(new Date())} WIB`;
+  doc.setFontSize(8.5);
+  doc.text(printedLabel, pageWidth - 14, 14.5, { align: "right" });
+  doc.text("HGINDO Shipment Tracking System", pageWidth - 14, 19.5, {
+    align: "right",
+  });
+
+  // Garis pemisah tipis kop surat
+  doc.setDrawColor(212, 212, 216);
+  doc.setLineWidth(0.3);
+  doc.line(14, 29, pageWidth - 14, 29);
+
   doc.setTextColor(0);
 
   autoTable(doc, {
     head: [params.headers],
     body: params.body,
-    startY: 28,
+    startY: 33,
+    margin: { left: 14, right: 14, bottom: 16 },
     styles: { fontSize: 9, cellPadding: 3 },
     headStyles: { fillColor: [29, 78, 216], textColor: 255 },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+    didDrawPage: (data) => {
+      const totalPages = doc.getNumberOfPages();
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(113, 113, 122);
+      doc.text(
+        `Halaman ${data.pageNumber} dari ${totalPages}`,
+        pageWidth - 14,
+        pageHeight - 8,
+        { align: "right" }
+      );
+      doc.text(
+        "Dokumen ini dihasilkan otomatis oleh HGINDO Shipment Tracking System",
+        14,
+        pageHeight - 8
+      );
+    },
   });
 
   const arrayBuffer = doc.output("arraybuffer");
