@@ -175,23 +175,41 @@ export function PredictiveAnalysisClient({
               <span>Estimasi keterlambatan</span>
             </div>
             <div>
-              <b>
-                {showFallback
-                  ? "—"
-                  : Number(pred!.delayRiskScore).toFixed(2).replace(".", ",")}
-              </b>
-              <span>
-                Skor risiko{" "}
-                {!showFallback && pred ? (
-                  <>
-                    ·{" "}
-                    <span className={getRiskTagClass(pred.riskCategory)}>
-                      {pred.riskCategory}
-                    </span>
-                  </>
-                ) : (
-                  "· Mode standar"
+              <div className="row" style={{ gap: "8px", alignItems: "center" }}>
+                <b>
+                  {showFallback
+                    ? "—"
+                    : Number(pred!.delayRiskScore).toFixed(2).replace(".", ",")}
+                </b>
+                {!showFallback && pred && (
+                  <span className={getRiskTagClass(pred.riskCategory)}>
+                    {pred.riskCategory}
+                  </span>
                 )}
+              </div>
+              {!showFallback && pred && (
+                <div className="risk-bar" aria-hidden="true">
+                  <div
+                    className={`risk-bar-fill ${
+                      pred.riskCategory === "High"
+                        ? "er"
+                        : pred.riskCategory === "Medium"
+                        ? "wr"
+                        : "ok"
+                    }`}
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.max(0, Number(pred.delayRiskScore))
+                      )}%`,
+                    }}
+                  />
+                </div>
+              )}
+              <span style={{ display: "block", marginTop: "4px" }}>
+                {!showFallback && pred
+                  ? "Skor risiko (0–100)"
+                  : "Skor risiko · Mode standar"}
               </span>
             </div>
             <div>
@@ -292,9 +310,18 @@ export function PredictiveAnalysisClient({
                     )}
                   </td>
                   <td>
-                    {p
-                      ? `${p.remainingFreeTime} hari`
-                      : `${item.shipment.freeTimeDays} hari`}
+                    {(() => {
+                      const rem = p
+                        ? p.remainingFreeTime
+                        : item.shipment.freeTimeDays;
+                      if (rem <= 1) {
+                        return <b className="er">{rem} hari</b>;
+                      }
+                      if (rem === 2) {
+                        return <b className="wr">{rem} hari</b>;
+                      }
+                      return `${rem} hari`;
+                    })()}
                   </td>
                 </tr>
               );

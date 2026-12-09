@@ -395,6 +395,48 @@ h2 {
   font-size: 13px;
 }
 
+.meta span.tag.ok {
+  color: var(--ok);
+  font-size: 12px;
+}
+
+.meta span.tag.wr {
+  color: var(--wr);
+  font-size: 12px;
+}
+
+.meta span.tag.er {
+  color: var(--er);
+  font-size: 12px;
+}
+
+.risk-bar {
+  margin-top: 6px;
+  height: 5px;
+  width: 100%;
+  border-radius: 99px;
+  background: var(--bd);
+  overflow: hidden;
+}
+
+.risk-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.risk-bar-fill.ok {
+  background: var(--ok);
+}
+
+.risk-bar-fill.wr {
+  background: var(--wr);
+}
+
+.risk-bar-fill.er {
+  background: var(--er);
+}
+
 /* Tabel */
 .tw {
   overflow-x: auto;
