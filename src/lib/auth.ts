@@ -12,7 +12,10 @@ import {
 import { nextSequentialId } from "@/lib/id-generator";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEMO_SESSION_COOKIE } from "@/lib/supabase/middleware";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabaseAdminClient,
+  createSupabaseServerClient,
+} from "@/lib/supabase/server";
 import type { HGIndoAgent } from "@/types/database";
 
 /**
@@ -294,6 +297,65 @@ export async function signUpAgent(input: {
   }
 
   const supabase = await createSupabaseServerClient();
+
+  // Jika SUPABASE_SERVICE_ROLE_KEY tersedia, buat user langsung lewat Admin API
+  // dengan email_confirm: true sehingga 100% bebas dari batas 2 email/jam SMTP gratis
+  // Supabase serta mendukung domain internal seperti @hgindo.co.id.
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+    const admin = createSupabaseAdminClient();
+    const { data: created, error: createError } =
+      await admin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          namaHGIndo,
+          nomorTelepon,
+        },
+      });
+
+    if (createError) {
+      const msg = createError.message.toLowerCase();
+      if (
+        msg.includes("already been registered") ||
+        msg.includes("already registered") ||
+        msg.includes("already exists")
+      ) {
+        return {
+          ok: false,
+          error: "Email sudah terdaftar. Silakan masuk menggunakan akun tersebut.",
+        };
+      }
+      return { ok: false, error: createError.message };
+    }
+
+    // Langsung masuk agar sesi cookie aktif di browser
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInError) {
+      return {
+        ok: true,
+        message: "Pendaftaran berhasil. Silakan masuk menggunakan email dan kata sandi Anda.",
+      };
+    }
+
+    if (created.user?.email) {
+      await ensureHGIndoAgentRecord({
+        email: created.user.email,
+        nama: namaHGIndo,
+        nomorTelepon,
+      });
+    }
+
+    return {
+      ok: true,
+      message: "Pendaftaran berhasil. Anda langsung masuk ke sistem.",
+    };
+  }
+
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
