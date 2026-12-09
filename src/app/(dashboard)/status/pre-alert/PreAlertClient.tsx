@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Copy, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ShipmentListItem } from "@/lib/booking-repository";
@@ -62,6 +63,7 @@ export function PreAlertClient({
   const [recipientEmail, setRecipientEmail] = useState(
     selectedItem?.customer?.email ?? ""
   );
+  const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -70,9 +72,12 @@ export function PreAlertClient({
     setSelectedId(nextId);
     setError(null);
     setSuccess(null);
+    setCopied(false);
     const found = items.find((i) => i.shipment.idShipment === nextId);
     setRecipientEmail(found?.customer?.email ?? "");
   }
+
+  const currentTrackingUrl = selectedId ? trackingUrls[selectedId] || "" : "";
 
   // Pratinjau email otomatis dari template & data shipment (UC-09)
   const preview = useMemo(() => {
@@ -128,13 +133,12 @@ export function PreAlertClient({
       body = body.split(token).join(val);
     }
 
-    const trackUrl = trackingUrls[shipment.idShipment] || "";
-    if (trackUrl) {
-      body += `\n\nTautan pelacakan publik: ${trackUrl}`;
+    if (currentTrackingUrl) {
+      body += `\n\nTautan pelacakan publik: ${currentTrackingUrl}`;
     }
 
     return { subject, body, usedFallback };
-  }, [selectedItem, stage, templates, statusLogs, trackingUrls]);
+  }, [selectedItem, stage, templates, statusLogs, currentTrackingUrl]);
 
   const recentLogs = useMemo(
     () =>
@@ -148,6 +152,17 @@ export function PreAlertClient({
         .slice(0, 6),
     [emailLogs, selectedId]
   );
+
+  async function handleCopyLink() {
+    if (!currentTrackingUrl) return;
+    try {
+      await navigator.clipboard.writeText(currentTrackingUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Abaikan jika browser membatasi clipboard API
+    }
+  }
 
   async function handleSend(isTest: boolean) {
     setError(null);
@@ -273,17 +288,18 @@ export function PreAlertClient({
               onChange={(e) => setRecipientEmail(e.target.value)}
               placeholder="ops@perusahaan.example"
             />
-            <div className="hint">
-              Diambil otomatis dari data Customer. (Tip demo: akhiran{" "}
-              <span className="mono">.invalid</span> mensimulasikan Gagal Kirim.)
-            </div>
+            <div className="hint">Diambil otomatis dari data Customer.</div>
           </div>
 
           <h2>Pratinjau</h2>
-          <div className="mail">
-            <b>{preview.subject}</b>
-            {"\n\n"}
-            {preview.body}
+          <div className="mail-card">
+            <div className="mail-head">
+              <span className="mail-head-label">Kepada</span>
+              <span>{recipientEmail || "—"}</span>
+              <span className="mail-head-label">Subjek</span>
+              <b>{preview.subject}</b>
+            </div>
+            <div className="mail-body">{preview.body}</div>
           </div>
 
           <div className="row" style={{ marginTop: "12px" }}>
@@ -307,6 +323,55 @@ export function PreAlertClient({
         </div>
 
         <div className="pane">
+          {currentTrackingUrl && (
+            <div
+              style={{
+                paddingBottom: "16px",
+                marginBottom: "18px",
+                borderBottom: "1px solid var(--bd)",
+              }}
+            >
+              <h2 style={{ marginTop: 0, marginBottom: "8px" }}>
+                Tautan Tracking Customer
+              </h2>
+              <div className="track-url-box mono" title={currentTrackingUrl}>
+                {currentTrackingUrl}
+              </div>
+              <div className="row" style={{ marginTop: "10px" }}>
+                <button
+                  type="button"
+                  className="btn sm-btn"
+                  onClick={handleCopyLink}
+                >
+                  {copied ? (
+                    <>
+                      <Check size={13} strokeWidth={1.8} aria-hidden="true" />
+                      Tersalin
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} strokeWidth={1.8} aria-hidden="true" />
+                      Salin tautan
+                    </>
+                  )}
+                </button>
+                <a
+                  href={currentTrackingUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn sm-btn"
+                >
+                  Buka portal
+                  <ExternalLink
+                    size={13}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            </div>
+          )}
+
           <h2 style={{ marginTop: 0 }}>Hasil terakhir</h2>
           {recentLogs.length === 0 ? (
             <p className="mu">
@@ -317,7 +382,7 @@ export function PreAlertClient({
               {recentLogs.map((log) => {
                 const isOk = log.deliveryStatus === "Terkirim";
                 return (
-                  <li key={log.idEmailLog} className={isOk ? "d" : "c"}>
+                  <li key={log.idEmailLog} className={isOk ? "d" : "e"}>
                     <b className={isOk ? undefined : "er"}>
                       {log.deliveryStatus}
                     </b>

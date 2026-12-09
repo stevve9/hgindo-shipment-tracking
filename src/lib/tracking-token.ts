@@ -66,11 +66,18 @@ export function verifyTrackingToken(token: string): string | null {
 
 /**
  * Menyusun tautan lengkap portal tracking untuk disisipkan di email Pre-Alert.
+ * Otomatis mendeteksi domain produksi Vercel bila NEXT_PUBLIC_APP_URL belum diisi.
  */
 export function buildPublicTrackingUrl(idShipment: string): string {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-  ).replace(/\/$/, "");
+  const rawBase =
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "") ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "http://localhost:3000";
+
+  const baseUrl = rawBase.replace(/\/$/, "");
   const token = createTrackingToken(idShipment);
   return `${baseUrl}/track/${token}`;
 }
