@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poster — HGINDO Shipment Tracking System</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Helvetica Neue', 'Inter', 'Segoe UI', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .poster-stage {
+      min-height: 100%;
+      padding: 28px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .poster-toolbar {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #d4d4d8);
+      background: var(--card, #ffffff);
+      color: var(--foreground, #111318);
+      font-size: 13px;
+    }
+
+    .toolbar-btn {
+      appearance: none;
+      border: 1px solid #0b1d51;
+      background: #0b1d51;
+      color: #f4f3ee;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+    }
+    .toolbar-btn:hover { background: #142c73; }
+
+    .poster-scaler {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    /* Exact A3-proportioned Swiss Exhibition Poster Sheet: 1200 x 1700 */
+    .poster {
+      width: 1200px;
+      min-width: 1200px;
+      height: 1700px;
+      background: #f4f3ee;
+      color: #16181d;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #d5d3ca;
+      overflow: hidden;
+    }
+
+    .poster-inner {
+      padding: 42px 56px 0 56px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+    }
+
+    /* 1. Masthead */
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 2px solid #0b1d51;
+    }
+    .masthead-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .masthead-logo {
+      height: 28px;
+      width: auto;
+      display: block;
+      image-rendering: -webkit-optimize-contrast;
+    }
+    .masthead-divider {
+      width: 1px;
+      height: 24px;
+      background: #b9b7ae;
+    }
+    .masthead-company {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #0b1d51;
+    }
+    .masthead-meta {
+      text-align: right;
+      font-size: 11px;
+      line-height: 1.45;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4f5460;
+    }
+    .masthead-meta strong {
+      color: #0b1d51;
+      font-weight: 700;
+    }
+
+    /* 2. Hero Block */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 40px;
+      padding: 30px 0 28px;
+      align-items: end;
+    }
+    .hero-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #1d4ed8;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-kicker::before {
+      content: '';
+      width: 24px;
+      height: 2px;
+      background: #1d4ed8;
+      display: inline-block;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 92px;
+      font-weight: 900;
+      line-height: 0.89;
+      letter-spacing: -0.048em;
+      color: #0b1d51;
+      text-transform: uppercase;
+    }
+    .hero-title .dot {
+      color: #e11d1d;
+    }
+    .hero-aside {
+      border-left: 1.5px solid #0b1d51;
+      padding-left: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .hero-lead {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.56;
+      color: #23262f;
+      font-weight: 400;
+    }
+    .spec-table {
+      width: 100%;
+      border-top: 1px solid #cbc9bf;
+      border-collapse: collapse;
+    }
+    .spec-table tr {
+      border-bottom: 1px solid #d9d7ce;
+    }
+    .spec-table td {
+      padding: 7px 0;
+      font-size: 11.5px;
+      vertical-align: top;
+    }
+    .spec-table td:first-child {
+      color: #5b606c;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      width: 42%;
+    }
+    .spec-table td:last-child {
+      color: #0b1d51;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* 3. Centerpiece Exhibition Plate */
+    .plate {
+      border: 1.5px solid #0b1d51;
+      background: #faf9f5;
+      display: flex;
+      flex-direction: column;
+    }
+    .plate-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: #0b1d51;
+      color: #f4f3ee;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .plate-header-right {
+      color: #c8d4f8;
+    }
+
+    /* Schematic Top Half */
+    .schematic-wrap {
+      padding: 18px 22px 16px;
+      border-bottom: 1.5px solid #0b1d51;
+      background-color: #faf9f5;
+      background-image:
+        linear-gradient(to right, #e9e7de 1px, transparent 1px),
+        linear-gradient(to bottom, #e9e7de 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Specimens Bottom Half */
+    .specimens {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #ffffff;
+    }
+    .specimen {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .specimen + .specimen {
+      border-left: 1.5px solid #0b1d51;
+    }
+    .specimen-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #5b606c;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #e4e3dc;
+    }
+    .specimen-label strong {
+      color: #0b1d51;
+    }
+
+    .ui-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ui-id {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0b1d51;
+      line-height: 1.1;
+    }
+    .ui-sub {
+      font-size: 12px;
+      color: #525660;
+      margin-top: 3px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1.5px solid #0b1d51;
+      color: #0b1d51;
+      background: #f4f3ee;
+      white-space: nowrap;
+    }
+    .badge.blue {
+      border-color: #1d4ed8;
+      color: #1d4ed8;
+      background: #eff4ff;
+    }
+    .badge.red {
+      border-color: #e11d1d;
+      color: #ffffff;
+      background: #e11d1d;
+    }
+    .badge.amber {
+      border-color: #b45309;
+      color: #92400e;
+      background: #fef3c7;
+    }
+
+    /* 4-step bar in Specimen A */
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .step-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .step-line {
+      height: 5px;
+      background: #e4e3dc;
+    }
+    .step-line.done { background: #0b1d51; }
+    .step-line.active { background: #1d4ed8; }
+    .step-name {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #6b707d;
+    }
+    .step-name.done { color: #0b1d51; }
+    .step-name.active { color: #1d4ed8; font-weight: 800; }
+
+    .manifest-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid #e4e3dc;
+      border-left: 1px solid #e4e3dc;
+    }
+    .manifest-cell {
+      padding: 8px 10px;
+      border-right: 1px solid #e4e3dc;
+      border-bottom: 1px solid #e4e3dc;
+    }
+    .manifest-k {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b707d;
+    }
+    .manifest-v {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #16181d;
+      margin-top: 2px;
+    }
+
+    .doc-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doc-chip {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border: 1px solid #d5d3ca;
+      background: #faf9f5;
+      font-size: 11px;
+    }
+    .doc-chip span:last-child {
+      color: #1d4ed8;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .signed-bar {
+      padding: 7px 10px;
+      background: #f4f3ee;
+      border-left: 3px solid #1d4ed8;
+      font-size: 10.5px;
+      color: #3f4450;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Specimen B (AI Risk) */
+    .risk-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      border: 1px solid #e4e3dc;
+      background: #faf9f5;
+    }
+    .risk-box {
+      padding: 10px 12px;
+    }
+    .risk-box + .risk-box {
+      border-left: 1px solid #e4e3dc;
+    }
+    .risk-num {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #0b1d51;
+      font-variant-numeric: tabular-nums;
+    }
+    .risk-num.alert { color: #e11d1d; }
+    .risk-cap {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #5b606c;
+      margin-top: 5px;
+    }
+
+    .risk-scale {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .risk-track {
+      height: 10px;
+      display: grid;
+      grid-template-columns: 40fr 30fr 30fr;
+      gap: 2px;
+      position: relative;
+    }
+    .risk-seg-low { background: #cbd5e1; }
+    .risk-seg-med { background: #f59e0b; opacity: 0.55; }
+    .risk-seg-high { background: #e11d1d; }
+    .risk-pin {
+      position: absolute;
+      left: 91%;
+      top: -4px;
+      bottom: -4px;
+      width: 3px;
+      background: #0b1d51;
+    }
+    .risk-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #5b606c;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .mini-table th {
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b707d;
+      padding: 6px 6px 6px 0;
+      border-bottom: 1.5px solid #0b1d51;
+    }
+    .mini-table td {
+      padding: 7px 6px 7px 0;
+      border-bottom: 1px solid #e4e3dc;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-table th:last-child,
+    .mini-table td:last-child { text-align: right; padding-right: 0; }
+
+    /* 4. Editorial 3-Column Section */
+    .editorial {
+      margin-top: 26px;
+      border-top: 2px solid #0b1d51;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .ed-col {
+      padding: 22px 26px 20px 0;
+    }
+    .ed-col + .ed-col {
+      border-left: 1px solid #cbc9bf;
+      padding-left: 26px;
+    }
+    .ed-col:last-child {
+      padding-right: 0;
+    }
+    .ed-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #1d4ed8;
+      margin-bottom: 9px;
+    }
+    .ed-title {
+      margin: 0 0 11px;
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0b1d51;
+      line-height: 1.22;
+    }
+    .ed-body {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.64;
+      color: #2f333d;
+    }
+
+    /* 5. Quantitative Strip */
+    .metrics {
+      margin-top: 10px;
+      border-top: 1.5px solid #0b1d51;
+      border-bottom: 1px solid #cbc9bf;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .metric-item {
+      padding: 20px 20px 22px 0;
+    }
+    .metric-item + .metric-item {
+      border-left: 1px solid #cbc9bf;
+      padding-left: 22px;
+    }
+    .metric-val {
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: #0b1d51;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-val .accent { color: #e11d1d; }
+    .metric-name {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #16181d;
+    }
+    .metric-desc {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: #5b606c;
+      line-height: 1.45;
+    }
+
+    /* 6. Deep Navy Colophon Footer */
+    .colophon {
+      margin-top: 24px;
+      background: #0b1d51;
+      color: #f4f3ee;
+      border-top: 4px solid #e11d1d;
+      padding: 26px 56px 28px;
+      display: grid;
+      grid-template-columns: 1.35fr 1.1fr 0.78fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .col-k {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #93aef6;
+      margin-bottom: 8px;
+    }
+    .col-stack {
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #e6e9f4;
+    }
+    .col-url {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .col-sub {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: #b8c5ec;
+    }
+    .stamp {
+      border: 1.5px solid rgba(244, 243, 238, 0.38);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: stretch;
+    }
+    .stamp-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: #c8d4f8;
+    }
+    .barcode {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      height: 28px;
+      width: 100%;
+    }
+    .barcode span {
+      background: #f4f3ee;
+      display: block;
+    }
+    .stamp-bot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Export / Print modes */
+    body.export-mode {
+      background: #f4f3ee !important;
+    }
+    body.export-mode .poster-stage {
+      padding: 0;
+      gap: 0;
+    }
+    body.export-mode .poster-toolbar {
+      display: none !important;
+    }
+    body.export-mode .poster {
+      border: none;
+    }
+
+    @media print {
+      @page {
+        size: 1200px 1700px;
+        margin: 0;
+      }
+      body { background: #f4f3ee !important; }
+      .poster-stage { padding: 0 !important; }
+      .poster-toolbar { display: none !important; }
+      .poster { border: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)]">
+  <div class="poster-stage">
+    <div class="poster-toolbar">
+      <div>
+        <strong>HGINDO Shipment Tracking System</strong> — Poster Pameran A3 (1200 × 1700 px · Swiss Editorial Print Layout)
+      </div>
+      <button class="toolbar-btn" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+
+    <div class="poster-scaler">
+      <main class="poster" aria-label="Poster Proyek HGINDO Shipment Tracking System">
+        <div class="poster-inner">
+
+          <!-- 1. MASTHEAD -->
+          <header class="masthead">
+            <div class="masthead-brand">
+              <img
+                class="masthead-logo"
+                alt="PT HGINDO"
+                src="data:image/png;base64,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"
+              />
+              <span class="masthead-divider"></span>
+              <span class="masthead-company">PT Hubungan Global Indonesia</span>
+            </div>
+            <div class="masthead-meta mono">
+              <div><strong>BINUS University</strong> · Minor Project in Information Systems</div>
+              <div>Freight Forwarding Digitalization · Jakarta, 2026</div>
+            </div>
+          </header>
+
+          <!-- 2. HERO -->
+          <section class="hero">
+            <div>
+              <div class="hero-kicker mono">Sistem Pelacakan Pengiriman Ekspor &amp; Impor</div>
+              <h1 class="hero-title">
+                SHIPMENT<br />
+                TRACKING<br />
+                SYSTEM<span class="dot">.</span>
+              </h1>
+            </div>
+
+            <div class="hero-aside">
+              <p class="hero-lead">
+                Platform operasional freight forwarding untuk pencatatan booking, pembaruan status berurutan, notifikasi Pre-Alert otomatis, dan deteksi dini risiko demurrage kargo AIR &amp; SEA.
+              </p>
+              <table class="spec-table mono">
+                <tr>
+                  <td>Moda Layanan</td>
+                  <td>AIR &amp; SEA FREIGHT</td>
+                </tr>
+                <tr>
+                  <td>Portal Customer</td>
+                  <td>HMAC-SHA256 · TANPA LOGIN</td>
+                </tr>
+                <tr>
+                  <td>Arsitektur</td>
+                  <td>14 USE CASE · 9 TABEL ERD</td>
+                </tr>
+              </table>
+            </div>
+          </section>
+
+          <!-- 3. EXHIBITION CENTERPIECE PLATE -->
+          <section class="plate">
+            <div class="plate-header mono">
+              <span>PLATE 01 — ALUR STATUS BERURUTAN &amp; SPESIMEN ANTARMUKA SISTEM</span>
+              <span class="plate-header-right">IDJKT → NLRTM (SEA) · IDCGK → AUSYD (AIR)</span>
+            </div>
+
+            <!-- Vector State-Machine Corridor Schematic -->
+            <div class="schematic-wrap">
+              <svg viewBox="0 0 1044 176" width="100%" height="176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram Alur Status Berurutan HGINDO">
+                <!-- Corridor Top Legend -->
+                <text x="0" y="14" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#0B1D51" letter-spacing="1.2">VALIDASI SEKUENSIAL KETAT (TIDAK DAPAT MELOMPATI TAHAP · LANDING BERSIFAT FINAL)</text>
+                <text x="1044" y="14" text-anchor="end" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#525660">AUTO-TRIGGER: PRE-ALERT EMAIL + AI PREDICTION</text>
+
+                <!-- Main Horizontal Rail -->
+                <line x1="88" y1="74" x2="956" y2="74" stroke="#CBD2E1" stroke-width="4" />
+                <!-- Completed Segment (Booking -> Received -> Departure -> Transit) -->
+                <line x1="88" y1="74" x2="739" y2="74" stroke="#0B1D51" stroke-width="4" />
+                <!-- Upcoming Critical Segment (Transit -> Landing) -->
+                <line x1="739" y1="74" x2="956" y2="74" stroke="#E11D1D" stroke-width="2.5" stroke-dasharray="7 5" />
+
+                <!-- Stage 0: Booking -->
+                <rect x="77" y="63" width="22" height="22" fill="#FAF9F5" stroke="#0B1D51" stroke-width="3" />
+                <text x="88" y="47" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#525660">00</text>
+                <text x="88" y="110" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="800" fill="#0B1D51">BOOKING</text>
+                <text x="88" y="128" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#525660">SHP-2026-0001</text>
+                <text x="88" y="144" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#1D4ED8">TPL-001 Konfirmasi</text>
+
+                <!-- Stage 1: Received -->
+                <circle cx="305" cy="74" r="11" fill="#0B1D51" />
+                <circle cx="305" cy="74" r="4" fill="#FAF9F5" />
+                <text x="305" y="47" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#525660">01</text>
+                <text x="305" y="110" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="800" fill="#0B1D51">RECEIVED</text>
+                <text x="305" y="128" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#525660">CFS Tanjung Priok</text>
+                <text x="305" y="144" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#525660">25 Nov · TPL-002</text>
+
+                <!-- Stage 2: Departure -->
+                <circle cx="522" cy="74" r="11" fill="#0B1D51" />
+                <circle cx="522" cy="74" r="4" fill="#FAF9F5" />
+                <text x="522" y="47" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#525660">02</text>
+                <text x="522" y="110" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="800" fill="#0B1D51">DEPARTURE</text>
+                <text x="522" y="128" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#525660">Jakarta (IDJKT)</text>
+                <text x="522" y="144" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#525660">28 Nov · TPL-003</text>
+
+                <!-- Stage 3: Transit (Active Cobalt) -->
+                <circle cx="739" cy="74" r="18" fill="#EFF4FF" stroke="#1D4ED8" stroke-width="2" />
+                <circle cx="739" cy="74" r="9" fill="#1D4ED8" />
+                <text x="739" y="45" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#1D4ED8">03 · AKTIF</text>
+                <text x="739" y="110" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="800" fill="#1D4ED8">TRANSIT</text>
+                <text x="739" y="128" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#23262F" font-weight="600">Singapura (SGSIN)</text>
+                <text x="739" y="144" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#1D4ED8">2 Des · TPL-004</text>
+
+                <!-- Stage 4: Landing (Final + Free Time Clock) -->
+                <circle cx="956" cy="74" r="16" fill="#FEF2F2" stroke="#E11D1D" stroke-width="2.5" />
+                <circle cx="956" cy="74" r="6" fill="#E11D1D" />
+                <text x="956" y="45" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#E11D1D">04 · FINAL</text>
+                <text x="956" y="110" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="800" fill="#E11D1D">LANDING</text>
+                <text x="956" y="128" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#525660">Rotterdam (NLRTM)</text>
+                <text x="956" y="144" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#E11D1D">Mulai Hitung Free Time</text>
+
+                <!-- Bottom Technical Callout Line -->
+                <line x1="0" y1="166" x2="1044" y2="166" stroke="#D8D6CD" stroke-width="1" />
+              </svg>
+            </div>
+
+            <!-- Two Real System Specimens -->
+            <div class="specimens">
+              <!-- Specimen A: Public Tracking Portal -->
+              <div class="specimen">
+                <div class="specimen-label mono">
+                  <strong>SPECIMEN A · UC-11</strong>
+                  <span>PORTAL TRACKING PUBLIK CUSTOMER</span>
+                </div>
+
+                <div class="ui-head">
+                  <div>
+                    <div class="ui-id mono">SHP-2026-0001</div>
+                    <div class="ui-sub">PT Sinar Mulia Tekstil · Ekspor Kontainer 40ft</div>
+                  </div>
+                  <span class="badge blue">Transit</span>
+                </div>
+
+                <div class="steps-bar">
+                  <div class="step-cell">
+                    <div class="step-line done"></div>
+                    <div class="step-name done">Received</div>
+                  </div>
+                  <div class="step-cell">
+                    <div class="step-line done"></div>
+                    <div class="step-name done">Departure</div>
+                  </div>
+                  <div class="step-cell">
+                    <div class="step-line active"></div>
+                    <div class="step-name active">Transit</div>
+                  </div>
+                  <div class="step-cell">
+                    <div class="step-line"></div>
+                    <div class="step-name">Landing</div>
+                  </div>
+                </div>
+
+                <div class="manifest-grid">
+                  <div class="manifest-cell">
+                    <div class="manifest-k mono">Rute Pengiriman</div>
+                    <div class="manifest-v">IDJKT → NLRTM (via SGSIN)</div>
+                  </div>
+                  <div class="manifest-cell">
+                    <div class="manifest-k mono">Moda &amp; Carrier</div>
+                    <div class="manifest-v">SEA · Hapag-Lloyd Indonesia</div>
+                  </div>
+                  <div class="manifest-cell">
+                    <div class="manifest-k mono">Nomor Bill of Lading</div>
+                    <div class="manifest-v mono">HLCUJKT261104412</div>
+                  </div>
+                  <div class="manifest-cell">
+                    <div class="manifest-k mono">ETA Prediksi AI</div>
+                    <div class="manifest-v">16 Des 2026 (+2 hari)</div>
+                  </div>
+                </div>
+
+                <div class="doc-strip">
+                  <div class="doc-chip">
+                    <span class="mono">BL-HLCUJKT261104412.pdf</span>
+                    <span>Unduh</span>
+                  </div>
+                  <div class="doc-chip">
+                    <span class="mono">PL-SMT-1124.pdf</span>
+                    <span>Unduh</span>
+                  </div>
+                </div>
+
+                <div class="signed-bar mono">
+                  Tautan aman: /track/U0hQLTIwMjYtMDAwMQ.a9f3e7b1c4d8...
+                </div>
+              </div>
+
+              <!-- Specimen B: AI Predictive & High-Risk Alerts -->
+              <div class="specimen">
+                <div class="specimen-label mono">
+                  <strong>SPECIMEN B · UC-06 &amp; UC-12</strong>
+                  <span>AI PREDICTIVE &amp; DEMURRAGE ALERT</span>
+                </div>
+
+                <div class="ui-head">
+                  <div>
+                    <div class="ui-id mono">SHP-2026-0003</div>
+                    <div class="ui-sub">PT Tirta Pangan Nusantara · AWB 618-33017204</div>
+                  </div>
+                  <span class="badge red">High Risk</span>
+                </div>
+
+                <div class="risk-hero">
+                  <div class="risk-box">
+                    <div class="risk-num alert">91,00</div>
+                    <div class="risk-cap mono">Skor Risiko / 100</div>
+                  </div>
+                  <div class="risk-box">
+                    <div class="risk-num alert">0 hari</div>
+                    <div class="risk-cap mono">Sisa Free Time</div>
+                  </div>
+                  <div class="risk-box">
+                    <div class="risk-num">Landing</div>
+                    <div class="risk-cap mono">Sydney (AUSYD)</div>
+                  </div>
+                </div>
+
+                <div class="risk-scale">
+                  <div class="risk-track">
+                    <div class="risk-seg-low"></div>
+                    <div class="risk-seg-med"></div>
+                    <div class="risk-seg-high"></div>
+                    <div class="risk-pin" title="Skor 91,00"></div>
+                  </div>
+                  <div class="risk-legend mono">
+                    <span>LOW &lt; 40</span>
+                    <span>MEDIUM 40–69,99</span>
+                    <span style="color:#E11D1D;font-weight:700;">HIGH ≥ 70 (KRITIS)</span>
+                  </div>
+                </div>
+
+                <table class="mini-table">
+                  <thead>
+                    <tr class="mono">
+                      <th>Shipment</th>
+                      <th>Rute</th>
+                      <th>Skor</th>
+                      <th>Kategori</th>
+                      <th>Free Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono" style="font-weight:700;color:#0B1D51;">SHP-2026-0003</td>
+                      <td>IDCGK → AUSYD</td>
+                      <td class="mono">91,00</td>
+                      <td><span class="badge red" style="padding:2px 6px;font-size:9.5px;">High</span></td>
+                      <td style="color:#E11D1D;font-weight:800;">0 hari</td>
+                    </tr>
+                    <tr>
+                      <td class="mono" style="font-weight:700;color:#0B1D51;">SHP-2026-0006</td>
+                      <td>IDCGK → JPNRT</td>
+                      <td class="mono">84,00</td>
+                      <td><span class="badge red" style="padding:2px 6px;font-size:9.5px;">High</span></td>
+                      <td style="color:#E11D1D;font-weight:800;">1 hari</td>
+                    </tr>
+                    <tr>
+                      <td class="mono" style="font-weight:700;color:#0B1D51;">SHP-2026-0005</td>
+                      <td>IDJKT → DEHAM</td>
+                      <td class="mono">62,50</td>
+                      <td><span class="badge amber" style="padding:2px 6px;font-size:9.5px;">Medium</span></td>
+                      <td>5 hari</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. THREE-COLUMN EDITORIAL NARRATIVE -->
+          <section class="editorial">
+            <article class="ed-col">
+              <div class="ed-num mono">01 / PERMASALAHAN</div>
+              <h2 class="ed-title">Pelacakan Manual &amp; Risiko Biaya Demurrage</h2>
+              <p class="ed-body">
+                Operasional pengiriman udara dan laut sebelumnya tersebar di email dan spreadsheet terpisah. Pelanggan harus berulang kali menanyakan posisi kargo, sementara keterlambatan pengambilan barang setelah <em>Landing</em> memicu denda penumpukan pelabuhan yang sulit terdeteksi dini.
+              </p>
+            </article>
+
+            <article class="ed-col">
+              <div class="ed-num mono">02 / ARSITEKTUR &amp; DATA</div>
+              <h2 class="ed-title">9 Tabel ERD Terpadu &amp; Akses Tanpa Login</h2>
+              <p class="ed-body">
+                Seluruh proses dari Data Master, Booking, unggah dokumen AWB/BL, penugasan Agen Luar Negeri, hingga validasi status sekuensial tersimpan pada skema relasional PostgreSQL. Pelanggan cukup membuka tautan bertanda tangan HMAC-SHA256 untuk melihat progres dan mengunduh dokumen.
+              </p>
+            </article>
+
+            <article class="ed-col">
+              <div class="ed-num mono">03 / OTOMASI &amp; ANALITIK</div>
+              <h2 class="ed-title">Pre-Alert Teraudit, Prediksi AI &amp; Ekspor Resmi</h2>
+              <p class="ed-body">
+                Notifikasi email Pre-Alert 5 tahap dirender otomatis dari template baku dan dicatat pada Email Delivery Logs dengan fitur <em>Resend</em>. Modul prediksi AI memantau ETA, skor risiko 0–100, serta sisa <em>free time</em>, dilengkapi ekspor laporan PDF berkop PT HGINDO dan Excel.
+              </p>
+            </article>
+          </section>
+
+          <!-- 5. QUANTITATIVE ARCHITECTURE STRIP -->
+          <section class="metrics" aria-label="Ringkasan Spesifikasi Sistem">
+            <div class="metric-item">
+              <div class="metric-val">14</div>
+              <div class="metric-name">Use Case Operasional</div>
+              <div class="metric-desc">UC-01 s.d. UC-14 lengkap dengan validasi gagal &amp; autentikasi agen.</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-val">09</div>
+              <div class="metric-name">Tabel ERD Relasional</div>
+              <div class="metric-desc">Customer, Agen, Shipment, Dokumen, Template, Log Email, Log Status, AI.</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-val">05</div>
+              <div class="metric-name">Template Pre-Alert Baku</div>
+              <div class="metric-desc">Booking, Received, Departure, Transit, Landing + 6 placeholder otomatis.</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-val">0<span class="accent">–</span>100</div>
+              <div class="metric-name">Skor Risiko Keterlambatan</div>
+              <div class="metric-desc">Klasifikasi Low (&lt;40), Medium (40–69,99), dan High (≥70) per shipment.</div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- 6. DEEP NAVY COLOPHON FOOTER -->
+        <footer class="colophon">
+          <div>
+            <div class="col-k mono">Stack Teknologi &amp; Integrasi</div>
+            <div class="col-stack">
+              Next.js 15 (App Router) · React · TypeScript · Supabase (PostgreSQL, Auth, Storage) · Resend Email API · jsPDF &amp; SheetJS · Vercel
+            </div>
+          </div>
+
+          <div>
+            <div class="col-k mono">Akses Sistem &amp; Repositori</div>
+            <div class="col-url mono">hgindo-shipment-tracking.vercel.app</div>
+            <div class="col-sub mono">github.com/stevve9/hgindo-shipment-tracking</div>
+          </div>
+
+          <div class="stamp mono">
+            <div class="stamp-top">
+              <span>WAYBILL SPEC</span>
+              <span>2026/IS</span>
+            </div>
+            <div class="barcode" aria-hidden="true">
+              <span style="width:4px"></span>
+              <span style="width:2px"></span>
+              <span style="width:6px"></span>
+              <span style="width:2px"></span>
+              <span style="width:3px"></span>
+              <span style="width:5px"></span>
+              <span style="width:2px"></span>
+              <span style="width:7px"></span>
+              <span style="width:2px"></span>
+              <span style="width:4px"></span>
+              <span style="width:3px"></span>
+              <span style="width:6px"></span>
+              <span style="width:2px"></span>
+              <span style="width:3px"></span>
+              <span style="width:5px"></span>
+              <span style="width:2px"></span>
+              <span style="width:4px"></span>
+              <span style="width:6px"></span>
+              <span style="width:2px"></span>
+              <span style="width:3px"></span>
+              <span style="width:5px"></span>
+              <span style="width:2px"></span>
+              <span style="width:4px"></span>
+              <span style="width:7px"></span>
+              <span style="width:2px"></span>
+              <span style="width:3px"></span>
+            </div>
+            <div class="stamp-bot">
+              <span>IDJKT · IDCGK</span>
+              <span>AIR / SEA</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get('export') === '1') {
+      document.body.classList.add('export-mode');
+    }
+  </script>
+</body>
+</html>

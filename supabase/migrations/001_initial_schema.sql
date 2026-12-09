@@ -190,3 +190,11 @@ CREATE POLICY "authenticated_shipping_docs_all"
   TO authenticated
   USING (bucket_id = 'shipping-documents')
   WITH CHECK (bucket_id = 'shipping-documents');
+
+-- ============================================================================
+-- Izin eksplisit akses PostgREST API untuk role authenticated & service_role
+-- ============================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
+NOTIFY pgrst, 'reload schema';
