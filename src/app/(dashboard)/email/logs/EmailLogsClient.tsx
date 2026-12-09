@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatShortDateTime } from "@/lib/format";
@@ -24,6 +25,15 @@ export function EmailLogsClient({ initialLogs }: EmailLogsClientProps) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
+  const deliveredCount = useMemo(
+    () => items.filter((i) => i.log.deliveryStatus === "Terkirim").length,
+    [items]
+  );
+  const failedCount = useMemo(
+    () => items.filter((i) => i.log.deliveryStatus === "Gagal Kirim").length,
+    [items]
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
@@ -42,6 +52,30 @@ export function EmailLogsClient({ initialLogs }: EmailLogsClientProps) {
       );
     });
   }, [items, search, statusFilter]);
+
+  const visibleFailedIds = useMemo(
+    () =>
+      filtered
+        .filter((i) => i.log.deliveryStatus === "Gagal Kirim")
+        .map((i) => i.log.idEmailLog),
+    [filtered]
+  );
+
+  const allVisibleFailedSelected =
+    visibleFailedIds.length > 0 &&
+    visibleFailedIds.every((id) => selectedIds.includes(id));
+
+  function toggleSelectAllVisibleFailed() {
+    if (allVisibleFailedSelected) {
+      setSelectedIds((prev) =>
+        prev.filter((id) => !visibleFailedIds.includes(id))
+      );
+    } else {
+      setSelectedIds((prev) =>
+        Array.from(new Set([...prev, ...visibleFailedIds]))
+      );
+    }
+  }
 
   function toggleSelection(idEmailLog: string) {
     setSelectedIds((prev) =>
@@ -93,7 +127,6 @@ export function EmailLogsClient({ initialLogs }: EmailLogsClientProps) {
         })
       );
 
-      // Hapus yang sudah berhasil terkirim dari daftar pilihan checkbox
       setSelectedIds((prev) =>
         prev.filter((id) => {
           const u = updatedMap.get(id);
@@ -144,37 +177,65 @@ export function EmailLogsClient({ initialLogs }: EmailLogsClientProps) {
       {error && <div className="alert">{error}</div>}
       {success && <div className="alert s">{success}</div>}
 
-      <div className="row" style={{ marginBottom: "12px" }}>
-        <input
-          style={{ maxWidth: "280px" }}
-          placeholder="Cari penerima atau ID shipment"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select
-          style={{ width: "auto" }}
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter status pengiriman"
-        >
-          <option value="ALL">Semua status</option>
-          <option value="Terkirim">Terkirim</option>
-          <option value="Gagal Kirim">Gagal Kirim</option>
-        </select>
+      <div
+        className="row"
+        style={{ marginBottom: "12px", justifyContent: "space-between" }}
+      >
+        <div className="row">
+          <div className="search-wrap">
+            <Search size={14} strokeWidth={1.8} aria-hidden="true" />
+            <input
+              placeholder="Cari penerima atau ID shipment"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            style={{ width: "auto" }}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter status pengiriman"
+          >
+            <option value="ALL">Semua status</option>
+            <option value="Terkirim">Terkirim</option>
+            <option value="Gagal Kirim">Gagal Kirim</option>
+          </select>
+        </div>
+
+        <div className="row" style={{ fontSize: "12.5px", gap: "8px" }}>
+          <span className="ok" style={{ fontWeight: 500 }}>
+            {deliveredCount} Terkirim
+          </span>
+          <span className="mu">·</span>
+          <span className="er" style={{ fontWeight: 500 }}>
+            {failedCount} Gagal Kirim
+          </span>
+        </div>
       </div>
 
       <div className="tw">
         <table>
           <thead>
             <tr>
-              <th style={{ width: "36px" }} />
+              <th style={{ width: "36px" }}>
+                {visibleFailedIds.length > 0 ? (
+                  <input
+                    type="checkbox"
+                    checked={allVisibleFailedSelected}
+                    onChange={toggleSelectAllVisibleFailed}
+                    style={{ width: "auto" }}
+                    aria-label="Pilih semua email gagal kirim"
+                    title="Pilih semua email gagal kirim"
+                  />
+                ) : null}
+              </th>
               <th>Shipment</th>
               <th>Tahapan</th>
               <th>Penerima</th>
               <th>Waktu kirim</th>
               <th>Status</th>
               <th>Keterangan</th>
-              <th>Aksi</th>
+              <th style={{ textAlign: "right" }}>Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -220,12 +281,11 @@ export function EmailLogsClient({ initialLogs }: EmailLogsClientProps) {
                       </span>
                     </td>
                     <td>{log.errorMessage || "—"}</td>
-                    <td>
+                    <td style={{ textAlign: "right" }}>
                       {isFailed ? (
                         <button
                           type="button"
-                          className="btn"
-                          style={{ padding: "4px 10px", fontSize: "12px" }}
+                          className="btn sm-btn"
                           disabled={resending}
                           onClick={() => handleResend([log.idEmailLog])}
                         >
