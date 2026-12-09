@@ -1,11 +1,14 @@
 "use client";
 
+import { FileSpreadsheet, FileText, Printer } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { getShipmentStatusTagClass } from "@/lib/format";
 import type {
   ShipmentReportCriteria,
   ShipmentReportRow,
 } from "@/lib/report-service";
+import type { ShipmentStatus } from "@/types/database";
 
 interface ShipmentReportClientProps {
   initialRows: ShipmentReportRow[];
@@ -24,6 +27,15 @@ export function ShipmentReportClient({
   const [rows, setRows] = useState<ShipmentReportRow[]>(initialRows);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const seaCount = useMemo(
+    () => rows.filter((r) => r.moda === "SEA").length,
+    [rows]
+  );
+  const airCount = useMemo(
+    () => rows.filter((r) => r.moda === "AIR").length,
+    [rows]
+  );
 
   async function handleFilter(e: React.FormEvent) {
     e.preventDefault();
@@ -88,18 +100,30 @@ export function ShipmentReportClient({
           {criteriaValid ? (
             <>
               <a className="btn" href={buildExportHref("pdf")}>
+                <FileText size={14} strokeWidth={1.75} aria-hidden="true" />
                 Ekspor PDF
               </a>
               <a className="btn" href={buildExportHref("xlsx")}>
+                <FileSpreadsheet
+                  size={14}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
                 Ekspor Excel
               </a>
             </>
           ) : (
             <>
               <button type="button" className="btn" disabled>
+                <FileText size={14} strokeWidth={1.75} aria-hidden="true" />
                 Ekspor PDF
               </button>
               <button type="button" className="btn" disabled>
+                <FileSpreadsheet
+                  size={14}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
                 Ekspor Excel
               </button>
             </>
@@ -109,61 +133,80 @@ export function ShipmentReportClient({
             className="btn"
             onClick={() => window.print()}
           >
+            <Printer size={14} strokeWidth={1.75} aria-hidden="true" />
             Cetak
           </button>
         </div>
       </div>
 
-      <form
-        onSubmit={handleFilter}
+      <div
         className="row no-print"
-        style={{ marginBottom: "16px", alignItems: "end" }}
-        noValidate
+        style={{
+          marginBottom: "16px",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+        }}
       >
-        <div>
-          <div className="f">
-            <label htmlFor="rep-start">Periode awal</label>
-            <input
-              id="rep-start"
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-            />
+        <form
+          onSubmit={handleFilter}
+          className="row"
+          style={{ alignItems: "flex-end" }}
+          noValidate
+        >
+          <div>
+            <div className="f" style={{ marginBottom: 0 }}>
+              <label htmlFor="rep-start">Periode awal</label>
+              <input
+                id="rep-start"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div>
-          <div className="f">
-            <label htmlFor="rep-end">Periode akhir</label>
-            <input
-              id="rep-end"
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-            />
+          <div>
+            <div className="f" style={{ marginBottom: 0 }}>
+              <label htmlFor="rep-end">Periode akhir</label>
+              <input
+                id="rep-end"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div>
-          <div className="f">
-            <label htmlFor="rep-moda">Moda</label>
-            <select
-              id="rep-moda"
-              value={moda}
-              onChange={(e) =>
-                setModa(e.target.value as ShipmentReportCriteria["moda"])
-              }
-            >
-              <option value="ALL">Semua</option>
-              <option value="SEA">SEA</option>
-              <option value="AIR">AIR</option>
-            </select>
+          <div>
+            <div className="f" style={{ marginBottom: 0 }}>
+              <label htmlFor="rep-moda">Moda</label>
+              <select
+                id="rep-moda"
+                value={moda}
+                onChange={(e) =>
+                  setModa(e.target.value as ShipmentReportCriteria["moda"])
+                }
+              >
+                <option value="ALL">Semua</option>
+                <option value="SEA">SEA</option>
+                <option value="AIR">AIR</option>
+              </select>
+            </div>
           </div>
-        </div>
-        <div className="f">
           <button type="submit" className="btn p" disabled={loading}>
             {loading ? "Memuat..." : "Tampilkan"}
           </button>
+        </form>
+
+        <div
+          className="row"
+          style={{ fontSize: "12.5px", gap: "8px", paddingBottom: "8px" }}
+        >
+          <b>{rows.length} shipment</b>
+          <span className="mu">·</span>
+          <span className="mu">{seaCount} SEA</span>
+          <span className="mu">·</span>
+          <span className="mu">{airCount} AIR</span>
         </div>
-      </form>
+      </div>
 
       {error && <div className="alert">{error}</div>}
 
@@ -204,7 +247,15 @@ export function ShipmentReportClient({
                   <td className="mono">{r.nomorBL}</td>
                   <td>{r.moda}</td>
                   <td>{r.rute}</td>
-                  <td>{r.status}</td>
+                  <td>
+                    <span
+                      className={getShipmentStatusTagClass(
+                        r.status as ShipmentStatus
+                      )}
+                    >
+                      {r.status}
+                    </span>
+                  </td>
                   <td>{r.tanggalBooking}</td>
                 </tr>
               ))

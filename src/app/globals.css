@@ -649,6 +649,11 @@ textarea {
   color: var(--tx);
 }
 
+input:not([type="checkbox"]):not([type="radio"]),
+select {
+  height: 38px;
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--ph);

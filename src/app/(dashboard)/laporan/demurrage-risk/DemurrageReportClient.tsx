@@ -1,7 +1,8 @@
 "use client";
 
+import { FileSpreadsheet, FileText, Printer } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { getRiskTagClass } from "@/lib/format";
 import type {
   DemurrageReportCriteria,
@@ -25,6 +26,19 @@ export function DemurrageReportClient({
   const [rows, setRows] = useState<DemurrageReportRow[]>(initialRows);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const highCount = useMemo(
+    () => rows.filter((r) => r.riskCategory === "High").length,
+    [rows]
+  );
+  const mediumCount = useMemo(
+    () => rows.filter((r) => r.riskCategory === "Medium").length,
+    [rows]
+  );
+  const lowCount = useMemo(
+    () => rows.filter((r) => r.riskCategory === "Low").length,
+    [rows]
+  );
 
   async function handleFilter(e: React.FormEvent) {
     e.preventDefault();
@@ -92,18 +106,30 @@ export function DemurrageReportClient({
           {criteriaValid ? (
             <>
               <a className="btn" href={buildExportHref("pdf")}>
+                <FileText size={14} strokeWidth={1.75} aria-hidden="true" />
                 Ekspor PDF
               </a>
               <a className="btn" href={buildExportHref("xlsx")}>
+                <FileSpreadsheet
+                  size={14}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
                 Ekspor Excel
               </a>
             </>
           ) : (
             <>
               <button type="button" className="btn" disabled>
+                <FileText size={14} strokeWidth={1.75} aria-hidden="true" />
                 Ekspor PDF
               </button>
               <button type="button" className="btn" disabled>
+                <FileSpreadsheet
+                  size={14}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
                 Ekspor Excel
               </button>
             </>
@@ -113,62 +139,87 @@ export function DemurrageReportClient({
             className="btn"
             onClick={() => window.print()}
           >
+            <Printer size={14} strokeWidth={1.75} aria-hidden="true" />
             Cetak
           </button>
         </div>
       </div>
 
-      <form
-        onSubmit={handleFilter}
+      <div
         className="row no-print"
-        style={{ marginBottom: "16px", alignItems: "end" }}
-        noValidate
+        style={{
+          marginBottom: "16px",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+        }}
       >
-        <div>
-          <div className="f">
-            <label htmlFor="dem-start">Periode awal</label>
-            <input
-              id="dem-start"
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-            />
+        <form
+          onSubmit={handleFilter}
+          className="row"
+          style={{ alignItems: "flex-end" }}
+          noValidate
+        >
+          <div>
+            <div className="f" style={{ marginBottom: 0 }}>
+              <label htmlFor="dem-start">Periode awal</label>
+              <input
+                id="dem-start"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div>
-          <div className="f">
-            <label htmlFor="dem-end">Periode akhir</label>
-            <input
-              id="dem-end"
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-            />
+          <div>
+            <div className="f" style={{ marginBottom: 0 }}>
+              <label htmlFor="dem-end">Periode akhir</label>
+              <input
+                id="dem-end"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div>
-          <div className="f">
-            <label htmlFor="dem-risk">Kategori risiko</label>
-            <select
-              id="dem-risk"
-              value={risk}
-              onChange={(e) =>
-                setRisk(e.target.value as DemurrageReportCriteria["risk"])
-              }
-            >
-              <option value="ALL">Semua</option>
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
-            </select>
+          <div>
+            <div className="f" style={{ marginBottom: 0 }}>
+              <label htmlFor="dem-risk">Kategori risiko</label>
+              <select
+                id="dem-risk"
+                value={risk}
+                onChange={(e) =>
+                  setRisk(e.target.value as DemurrageReportCriteria["risk"])
+                }
+              >
+                <option value="ALL">Semua</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
           </div>
-        </div>
-        <div className="f">
           <button type="submit" className="btn p" disabled={loading}>
             {loading ? "Memuat..." : "Tampilkan"}
           </button>
+        </form>
+
+        <div
+          className="row"
+          style={{ fontSize: "12.5px", gap: "8px", paddingBottom: "8px" }}
+        >
+          <span className="er" style={{ fontWeight: 500 }}>
+            {highCount} High
+          </span>
+          <span className="mu">·</span>
+          <span className="wr" style={{ fontWeight: 500 }}>
+            {mediumCount} Medium
+          </span>
+          <span className="mu">·</span>
+          <span className="ok" style={{ fontWeight: 500 }}>
+            {lowCount} Low
+          </span>
         </div>
-      </form>
+      </div>
 
       {error && <div className="alert">{error}</div>}
 
