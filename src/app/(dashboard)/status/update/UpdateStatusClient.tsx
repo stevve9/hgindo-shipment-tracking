@@ -8,6 +8,7 @@ import {
   TRACKING_STAGE_SEQUENCE,
 } from "@/lib/constants";
 import {
+  extractPortCode,
   formatShortDate,
   formatShortDateTime,
   getRiskTagClass,
@@ -33,6 +34,23 @@ function getLocalDatetimeInputValue(): string {
   return new Date(now.getTime() - offsetMs).toISOString().slice(0, 16);
 }
 
+/**
+ * Menyarankan lokasi aktual yang paling tepat sesuai tahapan status.
+ */
+function suggestLocationForStage(
+  shipment: Shipment | undefined,
+  stage: TrackingStage | null
+): string {
+  if (!shipment || !stage) return "";
+  if (stage === "Received" || stage === "Departure") {
+    return shipment.portOfLoading;
+  }
+  if (stage === "Transit") {
+    return shipment.transitLocation || "";
+  }
+  return shipment.portOfDischarge;
+}
+
 export function UpdateStatusClient({
   initialItems,
   initialLogs,
@@ -42,15 +60,18 @@ export function UpdateStatusClient({
   const [items, setItems] = useState<ShipmentListItem[]>(initialItems);
   const [logs, setLogs] = useState<TrackingStatusLog[]>(initialLogs);
 
-  const initialSelected =
-    items.find((i) => i.shipment.idShipment === defaultShipmentId)?.shipment
-      .idShipment ??
-    items.find((i) => i.shipment.statusTerakhir !== "Landing")?.shipment
-      .idShipment ??
-    items[0]?.shipment.idShipment ??
-    "";
+  const initialItem =
+    items.find((i) => i.shipment.idShipment === defaultShipmentId) ??
+    items.find((i) => i.shipment.statusTerakhir !== "Landing") ??
+    items[0] ??
+    null;
 
-  const [selectedId, setSelectedId] = useState(initialSelected);
+  const initialSelectedId = initialItem?.shipment.idShipment ?? "";
+  const initialNextStage = initialItem
+    ? getNextValidTrackingStage(initialItem.shipment.statusTerakhir)
+    : null;
+
+  const [selectedId, setSelectedId] = useState(initialSelectedId);
 
   const selectedItem = useMemo(
     () => items.find((i) => i.shipment.idShipment === selectedId) ?? null,
@@ -62,10 +83,10 @@ export function UpdateStatusClient({
     : null;
 
   const [tahapanStatus, setTahapanStatus] = useState<TrackingStage>(
-    expectedNext ?? "Landing"
+    initialNextStage ?? "Landing"
   );
   const [lokasiAktual, setLokasiAktual] = useState(
-    selectedItem?.shipment.portOfDischarge ?? ""
+    suggestLocationForStage(initialItem?.shipment, initialNextStage)
   );
   const [tanggalWaktuAktual, setTanggalWaktuAktual] = useState(
     getLocalDatetimeInputValue
@@ -102,14 +123,15 @@ export function UpdateStatusClient({
     if (found) {
       const next = getNextValidTrackingStage(found.shipment.statusTerakhir);
       setTahapanStatus(next ?? "Landing");
-      if (next === "Received" || next === "Departure") {
-        setLokasiAktual(found.shipment.portOfLoading);
-      } else if (next === "Transit") {
-        setLokasiAktual(found.shipment.transitLocation || "");
-      } else {
-        setLokasiAktual(found.shipment.portOfDischarge);
-      }
+      setLokasiAktual(suggestLocationForStage(found.shipment, next));
       setCatatan("");
+    }
+  }
+
+  function handleStageChange(nextStage: TrackingStage) {
+    setTahapanStatus(nextStage);
+    if (selectedItem) {
+      setLokasiAktual(suggestLocationForStage(selectedItem.shipment, nextStage));
     }
   }
 
@@ -118,8 +140,11 @@ export function UpdateStatusClient({
     setSavedResult(null);
     setCatatan("");
     setTanggalWaktuAktual(getLocalDatetimeInputValue());
-    if (expectedNext) {
+    if (expectedNext && selectedItem) {
       setTahapanStatus(expectedNext);
+      setLokasiAktual(
+        suggestLocationForStage(selectedItem.shipment, expectedNext)
+      );
     }
   }
 
@@ -196,6 +221,7 @@ export function UpdateStatusClient({
       const following = getNextValidTrackingStage(shipment.statusTerakhir);
       if (following) {
         setTahapanStatus(following);
+        setLokasiAktual(suggestLocationForStage(shipment, following));
       }
     } catch {
       setError("Terjadi gangguan koneksi saat menyimpan status.");
@@ -208,6 +234,23 @@ export function UpdateStatusClient({
     Boolean(selectedItem) &&
     expectedNext !== null &&
     tahapanStatus !== expectedNext;
+
+  const currentStageIndex = selectedItem
+    ? TRACKING_STAGE_SEQUENCE.indexOf(
+        selectedItem.shipment
+          .statusTerakhir as (typeof TRACKING_STAGE_SEQUENCE)[number]
+      )
+    : -1;
+
+  const compactRoute = selectedItem
+    ? selectedItem.shipment.transitLocation
+      ? `${extractPortCode(selectedItem.shipment.portOfLoading)} → ${extractPortCode(
+          selectedItem.shipment.transitLocation
+        )} → ${extractPortCode(selectedItem.shipment.portOfDischarge)}`
+      : `${extractPortCode(selectedItem.shipment.portOfLoading)} → ${extractPortCode(
+          selectedItem.shipment.portOfDischarge
+        )}`
+    : "";
 
   return (
     <div>
@@ -271,12 +314,14 @@ export function UpdateStatusClient({
 
             <div className="g2">
               <div className="f">
-                <label htmlFor="upd-stage">Tahapan status</label>
+                <label htmlFor="upd-stage">
+                  Tahapan status<span className="req">*</span>
+                </label>
                 <select
                   id="upd-stage"
                   value={tahapanStatus}
                   onChange={(e) =>
-                    setTahapanStatus(e.target.value as TrackingStage)
+                    handleStageChange(e.target.value as TrackingStage)
                   }
                   disabled={!expectedNext}
                 >
@@ -289,19 +334,23 @@ export function UpdateStatusClient({
               </div>
 
               <div className="f">
-                <label htmlFor="upd-loc">Lokasi aktual</label>
+                <label htmlFor="upd-loc">
+                  Lokasi aktual<span className="req">*</span>
+                </label>
                 <input
                   id="upd-loc"
                   type="text"
                   value={lokasiAktual}
                   onChange={(e) => setLokasiAktual(e.target.value)}
-                  placeholder="Contoh: Rotterdam (NLRTM)"
+                  placeholder="Contoh: Tanjung Priok, Jakarta (IDJKT)"
                   disabled={!expectedNext}
                 />
               </div>
 
               <div className="f">
-                <label htmlFor="upd-time">Tanggal &amp; waktu aktual</label>
+                <label htmlFor="upd-time">
+                  Tanggal &amp; waktu aktual<span className="req">*</span>
+                </label>
                 <input
                   id="upd-time"
                   type="datetime-local"
@@ -312,7 +361,9 @@ export function UpdateStatusClient({
               </div>
 
               <div className="f">
-                <label htmlFor="upd-by">Diperbarui oleh</label>
+                <label htmlFor="upd-by">
+                  Diperbarui oleh<span className="req">*</span>
+                </label>
                 <input
                   id="upd-by"
                   type="text"
@@ -324,12 +375,15 @@ export function UpdateStatusClient({
             </div>
 
             <div className="f">
-              <label htmlFor="upd-note">Catatan</label>
+              <div className="field-head">
+                <label htmlFor="upd-note">Catatan</label>
+                <span className="opt-tag">Opsional</span>
+              </div>
               <textarea
                 id="upd-note"
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
-                placeholder="Catatan kondisi kargo atau jadwal kapal/pesawat (opsional)"
+                placeholder="Catatan kondisi kargo atau jadwal kapal/pesawat"
                 disabled={!expectedNext}
               />
             </div>
@@ -379,6 +433,74 @@ export function UpdateStatusClient({
         </div>
 
         <div className="pane">
+          {selectedItem && (
+            <div
+              style={{
+                paddingBottom: "16px",
+                marginBottom: "18px",
+                borderBottom: "1px solid var(--bd)",
+              }}
+            >
+              <div
+                className="row"
+                style={{ justifyContent: "space-between", marginBottom: "4px" }}
+              >
+                <h2 style={{ margin: 0 }}>Rute &amp; Progres</h2>
+                <span className="mono mu">
+                  {selectedItem.shipment.moda} ·{" "}
+                  {selectedItem.shipment.carrierName}
+                </span>
+              </div>
+              <p className="mu" style={{ margin: "0 0 10px", fontSize: "13px" }}>
+                {compactRoute}
+              </p>
+              <div
+                className="track-stepper"
+                style={{ marginTop: "8px", gap: "8px" }}
+                aria-label="Progres tahapan status"
+              >
+                {TRACKING_STAGE_SEQUENCE.map((stage, idx) => {
+                  const isReached = currentStageIndex >= idx;
+                  const isCurrent = currentStageIndex === idx;
+                  const isNext = stage === expectedNext;
+                  let barClass = "track-step-bar";
+                  if (isCurrent) {
+                    barClass +=
+                      stage === "Landing"
+                        ? " done-final"
+                        : stage === "Transit"
+                        ? " active"
+                        : " done";
+                  } else if (isReached) {
+                    barClass += " done";
+                  }
+
+                  return (
+                    <div key={stage}>
+                      <div className={barClass} />
+                      <div
+                        className={
+                          isCurrent
+                            ? "track-step-label current"
+                            : isReached
+                            ? "track-step-label reached"
+                            : "track-step-label"
+                        }
+                        style={
+                          isNext
+                            ? { color: "var(--ac)", fontWeight: 600 }
+                            : undefined
+                        }
+                      >
+                        {stage}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <h2 style={{ marginTop: 0 }}>Riwayat</h2>
 
           {selectedLogs.length === 0 ? (
