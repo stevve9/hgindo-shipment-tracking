@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ShipmentPredictionView } from "@/lib/ai-repository";
-import { formatShortDateTime, getRiskTagClass } from "@/lib/format";
+import {
+  formatShortDateTime,
+  getRiskTagClass,
+  getShipmentStatusTagClass,
+} from "@/lib/format";
 
 interface HighRiskAlertsClientProps {
   initialItems: ShipmentPredictionView[];
@@ -14,9 +18,9 @@ export function HighRiskAlertsClient({
 }: HighRiskAlertsClientProps) {
   const [onlyCriticalFreeTime, setOnlyCriticalFreeTime] = useState(true);
   const [maxFreeTimeInput, setMaxFreeTimeInput] = useState("2");
-  const [riskFilter, setRiskFilter] = useState<"HIGH_OR_CRITICAL" | "HIGH" | "ALL">(
-    "HIGH_OR_CRITICAL"
-  );
+  const [riskFilter, setRiskFilter] = useState<
+    "HIGH_OR_CRITICAL" | "HIGH" | "ALL"
+  >("HIGH_OR_CRITICAL");
 
   const [selectedIds, setSelectedIds] = useState<string[]>(() =>
     initialItems
@@ -40,6 +44,20 @@ export function HighRiskAlertsClient({
       Number.isNaN(parsedMaxDays) ||
       !Number.isInteger(parsedMaxDays) ||
       parsedMaxDays < 0);
+
+  const totalHighRiskCount = useMemo(
+    () =>
+      initialItems.filter((i) => i.prediction?.riskCategory === "High").length,
+    [initialItems]
+  );
+
+  const totalCriticalCount = useMemo(
+    () =>
+      initialItems.filter(
+        (i) => (i.prediction?.remainingFreeTime ?? i.shipment.freeTimeDays) <= 2
+      ).length,
+    [initialItems]
+  );
 
   const filtered = useMemo(() => {
     if (isFilterInvalid) return [];
@@ -74,7 +92,29 @@ export function HighRiskAlertsClient({
           (a.prediction?.delayRiskScore ?? 0)
         );
       });
-  }, [initialItems, onlyCriticalFreeTime, parsedMaxDays, isFilterInvalid, riskFilter]);
+  }, [
+    initialItems,
+    onlyCriticalFreeTime,
+    parsedMaxDays,
+    isFilterInvalid,
+    riskFilter,
+  ]);
+
+  const visibleIds = useMemo(
+    () => filtered.map((f) => f.shipment.idShipment),
+    [filtered]
+  );
+
+  const allVisibleSelected =
+    visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id));
+
+  function toggleSelectAllVisible() {
+    if (allVisibleSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  }
 
   function toggleRow(idShipment: string) {
     setSelectedIds((prev) =>
@@ -85,7 +125,7 @@ export function HighRiskAlertsClient({
   }
 
   const visibleSelectedIds = selectedIds.filter((id) =>
-    filtered.some((f) => f.shipment.idShipment === id)
+    visibleIds.includes(id)
   );
 
   async function handleSendAlerts() {
@@ -157,52 +197,68 @@ export function HighRiskAlertsClient({
 
       <div
         className="row"
-        style={{ marginBottom: "14px", gap: "16px", alignItems: "center" }}
+        style={{
+          marginBottom: "14px",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
       >
-        <label
-          style={{
-            margin: 0,
-            display: "flex",
-            gap: "8px",
-            alignItems: "center",
-            fontWeight: 400,
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={onlyCriticalFreeTime}
-            onChange={(e) => setOnlyCriticalFreeTime(e.target.checked)}
+        <div className="row" style={{ gap: "12px", alignItems: "center" }}>
+          <div className="row" style={{ gap: "8px", alignItems: "center" }}>
+            <label
+              style={{
+                margin: 0,
+                display: "flex",
+                gap: "8px",
+                alignItems: "center",
+                fontWeight: 400,
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={onlyCriticalFreeTime}
+                onChange={(e) => setOnlyCriticalFreeTime(e.target.checked)}
+                style={{ width: "auto" }}
+              />
+              Hanya sisa free time &le;
+            </label>
+
+            <input
+              type="number"
+              value={maxFreeTimeInput}
+              onChange={(e) => setMaxFreeTimeInput(e.target.value)}
+              style={{ width: "56px", textAlign: "center" }}
+              aria-label="Batas sisa free time (hari)"
+              disabled={!onlyCriticalFreeTime}
+            />
+            <span className="mu">hari</span>
+          </div>
+
+          <select
             style={{ width: "auto" }}
-          />
-          Hanya sisa free time &le;
-        </label>
+            value={riskFilter}
+            onChange={(e) =>
+              setRiskFilter(
+                e.target.value as "HIGH_OR_CRITICAL" | "HIGH" | "ALL"
+              )
+            }
+            aria-label="Filter kategori risiko"
+          >
+            <option value="HIGH_OR_CRITICAL">
+              High / Sisa Free Time Kritis
+            </option>
+            <option value="HIGH">Hanya Kategori High (&ge; 70)</option>
+            <option value="ALL">Semua Kategori</option>
+          </select>
+        </div>
 
-        <input
-          type="number"
-          value={maxFreeTimeInput}
-          onChange={(e) => setMaxFreeTimeInput(e.target.value)}
-          style={{ width: "76px" }}
-          aria-label="Batas sisa free time (hari)"
-          disabled={!onlyCriticalFreeTime}
-        />
-        <span className="mu" style={{ marginLeft: "-8px" }}>
-          hari
-        </span>
-
-        <select
-          style={{ width: "auto" }}
-          value={riskFilter}
-          onChange={(e) =>
-            setRiskFilter(
-              e.target.value as "HIGH_OR_CRITICAL" | "HIGH" | "ALL"
-            )
-          }
-          aria-label="Filter kategori risiko"
-        >
-          <option value="HIGH_OR_CRITICAL">High / Sisa Free Time Kritis</option>
-          <option value="HIGH">Hanya Kategori High (&ge; 70)</option>
-          <option value="ALL">Semua Kategori</option>
-        </select>
+        <div className="row" style={{ fontSize: "12.5px", gap: "8px" }}>
+          <span className="er" style={{ fontWeight: 500 }}>
+            {totalHighRiskCount} High Risk
+          </span>
+          <span className="mu">·</span>
+          <span className="mu">{totalCriticalCount} kritis (&le; 2 hari)</span>
+        </div>
       </div>
 
       {isFilterInvalid && (
@@ -216,7 +272,18 @@ export function HighRiskAlertsClient({
         <table>
           <thead>
             <tr>
-              <th style={{ width: "36px" }} />
+              <th style={{ width: "36px" }}>
+                {visibleIds.length > 0 ? (
+                  <input
+                    type="checkbox"
+                    checked={allVisibleSelected}
+                    onChange={toggleSelectAllVisible}
+                    style={{ width: "auto" }}
+                    aria-label="Pilih semua shipment berisiko"
+                    title="Pilih semua shipment berisiko"
+                  />
+                ) : null}
+              </th>
               <th>Shipment</th>
               <th>Customer</th>
               <th>Status</th>
@@ -262,7 +329,15 @@ export function HighRiskAlertsClient({
                       </Link>
                     </td>
                     <td>{customer?.nama ?? shipment.idCustomer}</td>
-                    <td>{shipment.statusTerakhir}</td>
+                    <td>
+                      <span
+                        className={getShipmentStatusTagClass(
+                          shipment.statusTerakhir
+                        )}
+                      >
+                        {shipment.statusTerakhir}
+                      </span>
+                    </td>
                     <td>
                       {prediction
                         ? Number(prediction.delayRiskScore)
@@ -272,7 +347,9 @@ export function HighRiskAlertsClient({
                     </td>
                     <td>
                       {prediction ? (
-                        <span className={getRiskTagClass(prediction.riskCategory)}>
+                        <span
+                          className={getRiskTagClass(prediction.riskCategory)}
+                        >
                           {prediction.riskCategory}
                         </span>
                       ) : (
@@ -284,7 +361,7 @@ export function HighRiskAlertsClient({
                         {remaining} hari
                       </b>
                     </td>
-                    <td>
+                    <td className="mu">
                       {prediction
                         ? formatShortDateTime(prediction.lastCalculated)
                         : "—"}
