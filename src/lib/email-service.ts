@@ -1,7 +1,11 @@
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { isValidEmail } from "@/lib/constants";
 import { formatShortDate } from "@/lib/format";
-import { isResendConfigured } from "@/lib/supabase/config";
+import {
+  isGmailSmtpConfigured,
+  isResendConfigured,
+} from "@/lib/supabase/config";
 import { buildPublicTrackingUrl } from "@/lib/tracking-token";
 import type {
   AIPrediction,
@@ -89,13 +93,14 @@ export function renderEmailFromTemplate(params: {
 export interface SendEmailResult {
   delivered: boolean;
   errorMessage: string | null;
-  provider: "resend" | "simulation";
+  provider: "gmail" | "resend" | "simulation";
 }
 
 /**
- * Mengirim email melalui Resend bila RESEND_API_KEY terisi.
- * Bila belum terisi, melakukan simulasi pengiriman (gagal otomatis jika domain
- * mengandung ".invalid" agar pengujian skenario Gagal Kirim mudah didemokan).
+ * Mengirim email melalui:
+ * 1. Gmail SMTP (nodemailer) jika GMAIL_USER & GMAIL_APP_PASSWORD terisi (bisa kirim ke semua email gratis).
+ * 2. Resend jika RESEND_API_KEY terisi.
+ * 3. Simulasi lokal bila keduanya belum diisi (domain ".invalid" disimulasikan gagal).
  */
 export async function dispatchEmail(params: {
   to: string;
@@ -103,15 +108,61 @@ export async function dispatchEmail(params: {
   body: string;
 }): Promise<SendEmailResult> {
   const recipient = params.to.trim();
+  const activeProvider: SendEmailResult["provider"] = isGmailSmtpConfigured()
+    ? "gmail"
+    : isResendConfigured()
+      ? "resend"
+      : "simulation";
 
   if (!isValidEmail(recipient)) {
     return {
       delivered: false,
       errorMessage: "Alamat email penerima tidak valid.",
-      provider: isResendConfigured() ? "resend" : "simulation",
+      provider: activeProvider,
     };
   }
 
+  // 1. Prioritas utama: Gmail SMTP (Gratis tanpa domain, bisa kirim ke semua penerima)
+  if (isGmailSmtpConfigured()) {
+    try {
+      const gmailUser = process.env.GMAIL_USER!.trim();
+      const gmailAppPassword = process.env.GMAIL_APP_PASSWORD!.replace(/\s+/g, "");
+      const senderName =
+        process.env.GMAIL_FROM_NAME?.trim() || "PT HGINDO Logistics";
+
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: gmailUser,
+          pass: gmailAppPassword,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `${senderName} <${gmailUser}>`,
+        to: recipient,
+        subject: params.subject,
+        text: params.body,
+      });
+
+      return {
+        delivered: true,
+        errorMessage: null,
+        provider: "gmail",
+      };
+    } catch (err) {
+      return {
+        delivered: false,
+        errorMessage:
+          err instanceof Error
+            ? err.message
+            : "Gagal mengirim email melalui Gmail SMTP.",
+        provider: "gmail",
+      };
+    }
+  }
+
+  // 2. Simulasi bila Resend juga belum dikonfigurasi
   if (!isResendConfigured()) {
     // Mode simulasi lokal: email berakhiran .invalid disimulasikan gagal untuk uji UC-07/UC-09/UC-10
     if (recipient.toLowerCase().endsWith(".invalid")) {
@@ -128,6 +179,7 @@ export async function dispatchEmail(params: {
     };
   }
 
+  // 3. Resend API
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const from =

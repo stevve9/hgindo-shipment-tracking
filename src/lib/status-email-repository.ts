@@ -497,7 +497,7 @@ export async function sendPreAlertForShipment(input: {
       ok: true;
       data: {
         emailLog: EmailLog;
-        provider: "resend" | "simulation";
+        provider: "gmail" | "resend" | "simulation";
         usedFallbackTemplate: boolean;
         renderedSubject: string;
       };

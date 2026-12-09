@@ -14,6 +14,12 @@ export function isResendConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY?.trim());
 }
 
+export function isGmailSmtpConfigured(): boolean {
+  return Boolean(
+    process.env.GMAIL_USER?.trim() && process.env.GMAIL_APP_PASSWORD?.trim()
+  );
+}
+
 export function getRuntimeMode(): "supabase" | "demo" {
   return isSupabaseConfigured() ? "supabase" : "demo";
 }
