@@ -23,8 +23,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Linimasa Tracking",
     items: [
-      { href: "/track", label: "Dokumen Pengiriman" },
-      { href: "/track/tautan-tidak-valid", label: "Tautan Tidak Valid" },
+      { href: "/track", label: "Portal Tracking & Dokumen" },
     ],
   },
   {
