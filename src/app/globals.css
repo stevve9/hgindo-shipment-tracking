@@ -366,13 +366,17 @@ h2 {
   border-bottom: 1px solid var(--bd);
 }
 
-.meta > div,
-.meta > a.meta-link {
+.meta > div {
   padding: 16px 16px 16px 0;
+  display: block;
+}
+
+.meta > a.meta-link {
+  padding: 16px;
   display: block;
   text-decoration: none;
   color: inherit;
-  transition: background-color 160ms ease;
+  transition: background-color 180ms ease;
 }
 
 .meta > div + div,
@@ -383,11 +387,6 @@ h2 {
 
 .meta > a.meta-link:hover {
   background: var(--s);
-  padding-left: 12px;
-}
-
-.meta > a.meta-link + a.meta-link:hover {
-  padding-left: 16px;
 }
 
 .meta-head {
