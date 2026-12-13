@@ -93,6 +93,7 @@ export function UpdateStatusClient({
   );
   const [updatedBy, setUpdatedBy] = useState(currentAgentName);
   const [catatan, setCatatan] = useState("");
+  const [autoSendPreAlert, setAutoSendPreAlert] = useState(true);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,6 +101,13 @@ export function UpdateStatusClient({
     shipment: Shipment;
     statusLog: TrackingStatusLog;
     prediction: AIPrediction;
+    preAlert?: {
+      attempted: boolean;
+      delivered: boolean;
+      recipientEmail?: string;
+      error?: string;
+      provider?: "gmail" | "resend" | "simulation";
+    };
   } | null>(null);
 
   const selectedLogs = useMemo(
@@ -189,6 +197,7 @@ export function UpdateStatusClient({
           tanggalWaktuAktual,
           catatan: catatan.trim() || null,
           updatedBy: updatedBy.trim(),
+          autoSendPreAlert,
         }),
       });
 
@@ -197,6 +206,13 @@ export function UpdateStatusClient({
           shipment: Shipment;
           statusLog: TrackingStatusLog;
           prediction: AIPrediction;
+          preAlert?: {
+            attempted: boolean;
+            delivered: boolean;
+            recipientEmail?: string;
+            error?: string;
+            provider?: "gmail" | "resend" | "simulation";
+          };
         };
         error?: string;
       };
@@ -388,13 +404,83 @@ export function UpdateStatusClient({
               />
             </div>
 
+            {selectedItem && expectedNext && (
+              <label
+                htmlFor="upd-auto-prealert"
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "10px",
+                  padding: "12px 14px",
+                  marginBottom: "16px",
+                  border: "1px solid var(--bd)",
+                  borderRadius: "8px",
+                  background: "var(--s)",
+                  cursor: "pointer",
+                  userSelect: "none",
+                }}
+              >
+                <input
+                  id="upd-auto-prealert"
+                  type="checkbox"
+                  checked={autoSendPreAlert}
+                  onChange={(e) => setAutoSendPreAlert(e.target.checked)}
+                  style={{
+                    width: "16px",
+                    height: "16px",
+                    marginTop: "2px",
+                    flexShrink: 0,
+                    accentColor: "var(--ac)",
+                  }}
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div
+                    className="row"
+                    style={{
+                      justifyContent: "space-between",
+                      gap: "8px",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    <span style={{ fontSize: "13px", fontWeight: 600 }}>
+                      Otomatis kirim email Pre-Alert ke Customer
+                    </span>
+                    <span className={autoSendPreAlert ? "tag ok" : "tag"}>
+                      {autoSendPreAlert ? "Aktif" : "Nonaktif"}
+                    </span>
+                  </div>
+                  <div
+                    className="mu"
+                    style={{
+                      fontSize: "12.5px",
+                      lineHeight: 1.5,
+                      opacity: autoSendPreAlert ? 1 : 0.65,
+                    }}
+                  >
+                    Penerima:{" "}
+                    <span className="mono" style={{ color: "var(--t)" }}>
+                      {selectedItem.customer?.email || "—"}
+                    </span>{" "}
+                    · Tahap: <b style={{ color: "var(--t)" }}>{tahapanStatus}</b>{" "}
+                    + tautan tracking publik.
+                  </div>
+                </div>
+              </label>
+            )}
+
             <div className="row">
               <button
                 type="submit"
                 className="btn p"
                 disabled={saving || !expectedNext}
               >
-                {saving ? "Menyimpan..." : "Simpan status"}
+                {saving
+                  ? autoSendPreAlert
+                    ? "Menyimpan & mengirim..."
+                    : "Menyimpan..."
+                  : autoSendPreAlert
+                    ? "Simpan status & kirim Pre-Alert"
+                    : "Simpan status"}
               </button>
               <button
                 type="button"
@@ -408,26 +494,60 @@ export function UpdateStatusClient({
           </form>
 
           {savedResult && (
-            <div className="alert s" style={{ marginTop: "16px" }}>
-              Status <b>{savedResult.shipment.idShipment}</b> diperbarui ke{" "}
-              <b>{savedResult.statusLog.tahapanStatus}</b> dan prediksi AI
-              dihitung ulang (ETA:{" "}
-              {formatShortDate(savedResult.prediction.predictedETA)}, Risiko:{" "}
-              <span
-                className={getRiskTagClass(savedResult.prediction.riskCategory)}
-              >
-                {savedResult.prediction.riskCategory}
-              </span>
-              ).{" "}
-              <Link
-                href={`/status/pre-alert?shipment=${encodeURIComponent(
-                  savedResult.shipment.idShipment
-                )}&stage=${encodeURIComponent(
-                  savedResult.statusLog.tahapanStatus
-                )}`}
-              >
-                Kirim pre-alert ke customer →
-              </Link>
+            <div style={{ marginTop: "16px" }}>
+              <div className="alert s">
+                Status <b>{savedResult.shipment.idShipment}</b> diperbarui ke{" "}
+                <b>{savedResult.statusLog.tahapanStatus}</b> dan prediksi AI
+                dihitung ulang (ETA:{" "}
+                {formatShortDate(savedResult.prediction.predictedETA)}, Risiko:{" "}
+                <span
+                  className={getRiskTagClass(
+                    savedResult.prediction.riskCategory
+                  )}
+                >
+                  {savedResult.prediction.riskCategory}
+                </span>
+                ).
+                {savedResult.preAlert?.attempted &&
+                  savedResult.preAlert.delivered && (
+                    <>
+                      {" "}
+                      Email Pre-Alert otomatis terkirim ke{" "}
+                      <span className="mono">
+                        {savedResult.preAlert.recipientEmail}
+                      </span>
+                      .{" "}
+                      <Link href="/email/logs">
+                        Lihat Email Delivery Logs →
+                      </Link>
+                    </>
+                  )}
+                {!savedResult.preAlert?.attempted && (
+                  <>
+                    {" "}
+                    <Link
+                      href={`/status/pre-alert?shipment=${encodeURIComponent(
+                        savedResult.shipment.idShipment
+                      )}&stage=${encodeURIComponent(
+                        savedResult.statusLog.tahapanStatus
+                      )}`}
+                    >
+                      Kirim pre-alert ke customer →
+                    </Link>
+                  </>
+                )}
+              </div>
+
+              {savedResult.preAlert?.attempted &&
+                !savedResult.preAlert.delivered && (
+                  <div className="alert" style={{ marginTop: "8px" }}>
+                    Status berhasil disimpan, namun pengiriman email Pre-Alert
+                    otomatis gagal ({savedResult.preAlert.error}).{" "}
+                    <Link href="/email/logs">
+                      Kirim ulang di Email Delivery Logs →
+                    </Link>
+                  </div>
+                )}
             </div>
           )}
         </div>
