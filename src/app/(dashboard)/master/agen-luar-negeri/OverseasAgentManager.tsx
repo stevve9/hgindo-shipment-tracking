@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { OverseasAgent } from "@/types/database";
 
@@ -13,17 +13,15 @@ export function OverseasAgentManager({
 }: OverseasAgentManagerProps) {
   const [agents, setAgents] = useState<OverseasAgent[]>(initialAgents);
   const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(
-    initialAgents[0]?.idAgent ?? null
+  const [panelMode, setPanelMode] = useState<"closed" | "create" | "edit">(
+    "closed"
   );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const initialSelected = initialAgents[0] ?? null;
-  const [nameAgent, setNameAgent] = useState(initialSelected?.nameAgent ?? "");
-  const [namaPerusahaan, setNamaPerusahaan] = useState(
-    initialSelected?.namaPerusahaan ?? ""
-  );
-  const [negara, setNegara] = useState(initialSelected?.negara ?? "");
-  const [email, setEmail] = useState(initialSelected?.email ?? "");
+  const [nameAgent, setNameAgent] = useState("");
+  const [namaPerusahaan, setNamaPerusahaan] = useState("");
+  const [negara, setNegara] = useState("");
+  const [email, setEmail] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -44,6 +42,7 @@ export function OverseasAgentManager({
   }, [agents, search]);
 
   function selectAgent(a: OverseasAgent) {
+    setPanelMode("edit");
     setSelectedId(a.idAgent);
     setNameAgent(a.nameAgent);
     setNamaPerusahaan(a.namaPerusahaan);
@@ -55,6 +54,7 @@ export function OverseasAgentManager({
   }
 
   function startCreate() {
+    setPanelMode("create");
     setSelectedId(null);
     setNameAgent("");
     setNamaPerusahaan("");
@@ -65,15 +65,19 @@ export function OverseasAgentManager({
     setConfirmDelete(false);
   }
 
+  function closePanel() {
+    setPanelMode("closed");
+    setSelectedId(null);
+    setNameAgent("");
+    setNamaPerusahaan("");
+    setNegara("");
+    setEmail("");
+    setError(null);
+    setConfirmDelete(false);
+  }
+
   function handleCancel() {
-    if (selectedId) {
-      const current = agents.find((a) => a.idAgent === selectedId);
-      if (current) {
-        selectAgent(current);
-        return;
-      }
-    }
-    startCreate();
+    closePanel();
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -154,11 +158,7 @@ export function OverseasAgentManager({
 
       const remaining = agents.filter((a) => a.idAgent !== selectedId);
       setAgents(remaining);
-      if (remaining[0]) {
-        selectAgent(remaining[0]);
-      } else {
-        startCreate();
-      }
+      closePanel();
       setSuccess(`Agen luar negeri ${selectedId} berhasil dihapus.`);
     } catch {
       setError("Terjadi gangguan koneksi saat menghapus data.");
@@ -179,12 +179,19 @@ export function OverseasAgentManager({
         </div>
         <div className="row">
           <button type="button" className="btn p" onClick={startCreate}>
-            Tambah agen
+            <Plus size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Tambah agen</span>
           </button>
         </div>
       </div>
 
-      <div className="split">
+      {panelMode === "closed" && success && (
+        <div className="alert s" style={{ marginBottom: "14px" }}>
+          {success}
+        </div>
+      )}
+
+      <div className={panelMode === "closed" ? undefined : "split"}>
         <div>
           <div
             className="row"
@@ -222,7 +229,8 @@ export function OverseasAgentManager({
                   </tr>
                 ) : (
                   filtered.map((a) => {
-                    const isSel = selectedId === a.idAgent;
+                    const isSel =
+                      panelMode === "edit" && selectedId === a.idAgent;
                     return (
                       <tr
                         key={a.idAgent}
@@ -244,117 +252,140 @@ export function OverseasAgentManager({
           </div>
           <p className="hint">
             Mitra tidak memiliki akses login sistem. Klik baris untuk mengubah
-            atau menghapus.
+            atau menghapus, atau tekan &ldquo;Tambah agen&rdquo; untuk
+            mendaftarkan mitra baru.
           </p>
         </div>
 
-        <div className="pane">
-          <h2 style={{ marginTop: 0 }}>
-            {selectedId ? `Ubah agen · ${selectedId}` : "Tambah agen"}
-          </h2>
-
-          {error && <div className="alert">{error}</div>}
-          {success && <div className="alert s">{success}</div>}
-
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="f">
-              <label htmlFor="oa-nama">Nama agen</label>
-              <input
-                id="oa-nama"
-                type="text"
-                value={nameAgent}
-                onChange={(e) => setNameAgent(e.target.value)}
-                placeholder="Nama kontak penanggung jawab"
-              />
-            </div>
-
-            <div className="f">
-              <label htmlFor="oa-perusahaan">Nama perusahaan</label>
-              <input
-                id="oa-perusahaan"
-                type="text"
-                value={namaPerusahaan}
-                onChange={(e) => setNamaPerusahaan(e.target.value)}
-                placeholder="Nama perusahaan mitra forwarding"
-              />
-            </div>
-
-            <div className="f">
-              <label htmlFor="oa-negara">Negara</label>
-              <input
-                id="oa-negara"
-                type="text"
-                value={negara}
-                onChange={(e) => setNegara(e.target.value)}
-                placeholder="Contoh: Jerman, Singapura, Jepang"
-              />
-            </div>
-
-            <div className="f">
-              <label htmlFor="oa-email">Email</label>
-              <input
-                id="oa-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="kontak@mitra.example"
-              />
-            </div>
-
-            <div className="row">
-              <button type="submit" className="btn p" disabled={saving}>
-                {saving
-                  ? "Menyimpan..."
-                  : selectedId
-                  ? "Simpan perubahan"
-                  : "Simpan"}
-              </button>
+        {panelMode !== "closed" && (
+          <div className="pane">
+            <div
+              className="row"
+              style={{
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "12px",
+              }}
+            >
+              <h2 style={{ margin: 0 }}>
+                {panelMode === "edit" && selectedId
+                  ? `Ubah agen · ${selectedId}`
+                  : "Tambah agen"}
+              </h2>
               <button
                 type="button"
-                className="btn"
-                onClick={handleCancel}
-                disabled={saving}
+                className="btn icon-btn sm"
+                onClick={closePanel}
+                title="Tutup formulir"
+                aria-label="Tutup formulir agen luar negeri"
               >
-                Batal
+                <X size={14} strokeWidth={1.8} aria-hidden="true" />
               </button>
-              {selectedId && !confirmDelete && (
-                <button
-                  type="button"
-                  className="btn danger btn-right"
-                  onClick={() => setConfirmDelete(true)}
-                  disabled={saving}
-                >
-                  Hapus
-                </button>
-              )}
             </div>
 
-            {selectedId && confirmDelete && (
-              <div className="alert w" style={{ marginTop: "14px" }}>
-                Yakin ingin menghapus <b>{selectedId}</b>? Shipment yang
-                ditugaskan ke agen ini akan dikosongkan penugasannya.
-                <div className="row" style={{ marginTop: "8px" }}>
-                  <button
-                    type="button"
-                    className="btn danger"
-                    onClick={handleDelete}
-                    disabled={saving}
-                  >
-                    Ya, hapus permanen
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => setConfirmDelete(false)}
-                    disabled={saving}
-                  >
-                    Batal
-                  </button>
-                </div>
+            {error && <div className="alert">{error}</div>}
+            {success && <div className="alert s">{success}</div>}
+
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="f">
+                <label htmlFor="oa-nama">Nama agen</label>
+                <input
+                  id="oa-nama"
+                  type="text"
+                  value={nameAgent}
+                  onChange={(e) => setNameAgent(e.target.value)}
+                  placeholder="Nama kontak penanggung jawab"
+                />
               </div>
-            )}
-          </form>
-        </div>
+
+              <div className="f">
+                <label htmlFor="oa-perusahaan">Nama perusahaan</label>
+                <input
+                  id="oa-perusahaan"
+                  type="text"
+                  value={namaPerusahaan}
+                  onChange={(e) => setNamaPerusahaan(e.target.value)}
+                  placeholder="Nama perusahaan mitra forwarding"
+                />
+              </div>
+
+              <div className="f">
+                <label htmlFor="oa-negara">Negara</label>
+                <input
+                  id="oa-negara"
+                  type="text"
+                  value={negara}
+                  onChange={(e) => setNegara(e.target.value)}
+                  placeholder="Contoh: Jerman, Singapura, Jepang"
+                />
+              </div>
+
+              <div className="f">
+                <label htmlFor="oa-email">Email</label>
+                <input
+                  id="oa-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="kontak@mitra.example"
+                />
+              </div>
+
+              <div className="row">
+                <button type="submit" className="btn p" disabled={saving}>
+                  {saving
+                    ? "Menyimpan..."
+                    : panelMode === "edit"
+                    ? "Simpan perubahan"
+                    : "Simpan"}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={handleCancel}
+                  disabled={saving}
+                >
+                  Batal
+                </button>
+                {panelMode === "edit" && selectedId && !confirmDelete && (
+                  <button
+                    type="button"
+                    className="btn danger btn-right"
+                    onClick={() => setConfirmDelete(true)}
+                    disabled={saving}
+                  >
+                    Hapus
+                  </button>
+                )}
+              </div>
+
+              {panelMode === "edit" && selectedId && confirmDelete && (
+                <div className="alert w" style={{ marginTop: "14px" }}>
+                  Yakin ingin menghapus <b>{selectedId}</b>? Shipment yang
+                  ditugaskan ke agen ini akan dikosongkan penugasannya.
+                  <div className="row" style={{ marginTop: "8px" }}>
+                    <button
+                      type="button"
+                      className="btn danger"
+                      onClick={handleDelete}
+                      disabled={saving}
+                    >
+                      Ya, hapus permanen
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={saving}
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              )}
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );

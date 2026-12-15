@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { HGIndoAgent } from "@/types/database";
 
@@ -15,9 +15,12 @@ export function HGIndoAgentManager({
 }: HGIndoAgentManagerProps) {
   const [agents, setAgents] = useState<HGIndoAgent[]>(initialAgents);
   const [search, setSearch] = useState("");
+  const [panelMode, setPanelMode] = useState<"closed" | "create" | "edit">(
+    "closed"
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  // Sesuai 05-master-agen-hgindo.html: default pane siap untuk Tambah agen, atau klik baris untuk Ubah
+  // State formulir (muncul hanya saat tombol Tambah agen atau baris agen ditekan)
   const [namaHGIndo, setNamaHGIndo] = useState("");
   const [emailHGIndo, setEmailHGIndo] = useState("");
   const [nomorTelepon, setNomorTelepon] = useState("");
@@ -40,6 +43,7 @@ export function HGIndoAgentManager({
   }, [agents, search]);
 
   function selectAgent(a: HGIndoAgent) {
+    setPanelMode("edit");
     setSelectedId(a.idAgentHGIndo);
     setNamaHGIndo(a.namaHGIndo);
     setEmailHGIndo(a.emailHGIndo);
@@ -50,6 +54,7 @@ export function HGIndoAgentManager({
   }
 
   function startCreate() {
+    setPanelMode("create");
     setSelectedId(null);
     setNamaHGIndo("");
     setEmailHGIndo("");
@@ -59,15 +64,18 @@ export function HGIndoAgentManager({
     setConfirmDelete(false);
   }
 
+  function closePanel() {
+    setPanelMode("closed");
+    setSelectedId(null);
+    setNamaHGIndo("");
+    setEmailHGIndo("");
+    setNomorTelepon("");
+    setError(null);
+    setConfirmDelete(false);
+  }
+
   function handleCancel() {
-    if (selectedId) {
-      const current = agents.find((a) => a.idAgentHGIndo === selectedId);
-      if (current) {
-        selectAgent(current);
-        return;
-      }
-    }
-    startCreate();
+    closePanel();
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -148,7 +156,7 @@ export function HGIndoAgentManager({
       }
 
       setAgents((prev) => prev.filter((a) => a.idAgentHGIndo !== selectedId));
-      startCreate();
+      closePanel();
       setSuccess(`Agen HGINDO ${selectedId} berhasil dihapus.`);
     } catch {
       setError("Terjadi gangguan koneksi saat menghapus data.");
@@ -169,12 +177,19 @@ export function HGIndoAgentManager({
         </div>
         <div className="row">
           <button type="button" className="btn p" onClick={startCreate}>
-            Tambah agen
+            <Plus size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Tambah agen</span>
           </button>
         </div>
       </div>
 
-      <div className="split">
+      {panelMode === "closed" && success && (
+        <div className="alert s" style={{ marginBottom: "14px" }}>
+          {success}
+        </div>
+      )}
+
+      <div className={panelMode === "closed" ? undefined : "split"}>
         <div>
           <div
             className="row"
@@ -212,7 +227,8 @@ export function HGIndoAgentManager({
                   </tr>
                 ) : (
                   filtered.map((a) => {
-                    const isSel = selectedId === a.idAgentHGIndo;
+                    const isSel =
+                      panelMode === "edit" && selectedId === a.idAgentHGIndo;
                     return (
                       <tr
                         key={a.idAgentHGIndo}
@@ -243,110 +259,134 @@ export function HGIndoAgentManager({
             </table>
           </div>
           <p className="hint">
-            Klik baris untuk mengubah atau menghapus data agen HGINDO.
+            Klik baris untuk mengubah atau menghapus data agen HGINDO, atau
+            tekan &ldquo;Tambah agen&rdquo; untuk mendaftarkan agen baru.
           </p>
         </div>
 
-        <div className="pane">
-          <h2 style={{ marginTop: 0 }}>
-            {selectedId ? `Ubah agen · ${selectedId}` : "Tambah agen"}
-          </h2>
-
-          {error && <div className="alert">{error}</div>}
-          {success && <div className="alert s">{success}</div>}
-
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="f">
-              <label htmlFor="hga-nama">Nama</label>
-              <input
-                id="hga-nama"
-                type="text"
-                value={namaHGIndo}
-                onChange={(e) => setNamaHGIndo(e.target.value)}
-                placeholder="Nama lengkap"
-              />
-            </div>
-
-            <div className="f">
-              <label htmlFor="hga-email">Email</label>
-              <input
-                id="hga-email"
-                type="email"
-                value={emailHGIndo}
-                onChange={(e) => setEmailHGIndo(e.target.value)}
-                placeholder="nama@hgindo.co.id"
-              />
-              <div className="hint">
-                Dicocokkan otomatis dengan akun login agen HGINDO.
-              </div>
-            </div>
-
-            <div className="f">
-              <label htmlFor="hga-telp">Nomor telepon</label>
-              <input
-                id="hga-telp"
-                type="text"
-                value={nomorTelepon}
-                onChange={(e) => setNomorTelepon(e.target.value)}
-                placeholder="0812-xxxx-xxxx"
-              />
-            </div>
-
-            <div className="row">
-              <button type="submit" className="btn p" disabled={saving}>
-                {saving
-                  ? "Menyimpan..."
-                  : selectedId
-                  ? "Simpan perubahan"
-                  : "Simpan"}
-              </button>
+        {panelMode !== "closed" && (
+          <div className="pane">
+            <div
+              className="row"
+              style={{
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "12px",
+              }}
+            >
+              <h2 style={{ margin: 0 }}>
+                {panelMode === "edit" && selectedId
+                  ? `Ubah agen · ${selectedId}`
+                  : "Tambah agen"}
+              </h2>
               <button
                 type="button"
-                className="btn"
-                onClick={handleCancel}
-                disabled={saving}
+                className="btn icon-btn sm"
+                onClick={closePanel}
+                title="Tutup formulir"
+                aria-label="Tutup formulir agen HGINDO"
               >
-                Batal
+                <X size={14} strokeWidth={1.8} aria-hidden="true" />
               </button>
-              {selectedId &&
-                selectedId !== currentAgentId &&
-                !confirmDelete && (
-                  <button
-                    type="button"
-                    className="btn danger btn-right"
-                    onClick={() => setConfirmDelete(true)}
-                    disabled={saving}
-                  >
-                    Hapus
-                  </button>
-                )}
             </div>
 
-            {selectedId && confirmDelete && (
-              <div className="alert w" style={{ marginTop: "14px" }}>
-                Yakin ingin menghapus <b>{selectedId}</b>?
-                <div className="row" style={{ marginTop: "8px" }}>
-                  <button
-                    type="button"
-                    className="btn danger"
-                    onClick={handleDelete}
-                    disabled={saving}
-                  >
-                    Ya, hapus permanen
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => setConfirmDelete(false)}
-                    disabled={saving}
-                  >
-                    Batal
-                  </button>
+            {error && <div className="alert">{error}</div>}
+            {success && <div className="alert s">{success}</div>}
+
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="f">
+                <label htmlFor="hga-nama">Nama</label>
+                <input
+                  id="hga-nama"
+                  type="text"
+                  value={namaHGIndo}
+                  onChange={(e) => setNamaHGIndo(e.target.value)}
+                  placeholder="Nama lengkap"
+                />
+              </div>
+
+              <div className="f">
+                <label htmlFor="hga-email">Email</label>
+                <input
+                  id="hga-email"
+                  type="email"
+                  value={emailHGIndo}
+                  onChange={(e) => setEmailHGIndo(e.target.value)}
+                  placeholder="nama@hgindo.co.id"
+                />
+                <div className="hint">
+                  Dicocokkan otomatis dengan akun login agen HGINDO.
                 </div>
               </div>
-            )}
-          </form>
-        </div>
+
+              <div className="f">
+                <label htmlFor="hga-telp">Nomor telepon</label>
+                <input
+                  id="hga-telp"
+                  type="text"
+                  value={nomorTelepon}
+                  onChange={(e) => setNomorTelepon(e.target.value)}
+                  placeholder="0812-xxxx-xxxx"
+                />
+              </div>
+
+              <div className="row">
+                <button type="submit" className="btn p" disabled={saving}>
+                  {saving
+                    ? "Menyimpan..."
+                    : panelMode === "edit"
+                    ? "Simpan perubahan"
+                    : "Simpan"}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={handleCancel}
+                  disabled={saving}
+                >
+                  Batal
+                </button>
+                {panelMode === "edit" &&
+                  selectedId &&
+                  selectedId !== currentAgentId &&
+                  !confirmDelete && (
+                    <button
+                      type="button"
+                      className="btn danger btn-right"
+                      onClick={() => setConfirmDelete(true)}
+                      disabled={saving}
+                    >
+                      Hapus
+                    </button>
+                  )}
+              </div>
+
+              {panelMode === "edit" && selectedId && confirmDelete && (
+                <div className="alert w" style={{ marginTop: "14px" }}>
+                  Yakin ingin menghapus <b>{selectedId}</b>?
+                  <div className="row" style={{ marginTop: "8px" }}>
+                    <button
+                      type="button"
+                      className="btn danger"
+                      onClick={handleDelete}
+                      disabled={saving}
+                    >
+                      Ya, hapus permanen
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={saving}
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              )}
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );

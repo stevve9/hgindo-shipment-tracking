@@ -13,6 +13,32 @@ const DEFAULT_SEA_POL = "Tanjung Priok, Jakarta (IDJKT)";
 const DEFAULT_AIR_POL = "Soekarno-Hatta, Jakarta (IDCGK)";
 const CUSTOM_OPTION = "__CUSTOM__";
 
+const SEA_CARRIERS = [
+  "Maersk Line",
+  "Hapag-Lloyd Indonesia",
+  "MSC Indonesia",
+  "CMA CGM",
+  "ONE (Ocean Network Express)",
+  "Evergreen Line",
+  "COSCO Shipping",
+  "OOCL",
+  "Oceanic Line Indonesia",
+  "PIL (Pacific International Lines)",
+];
+
+const AIR_CARRIERS = [
+  "Garuda Indonesia Cargo",
+  "Singapore Airlines Cargo",
+  "Cathay Pacific Cargo",
+  "Emirates SkyCargo",
+  "Qatar Airways Cargo",
+  "Korean Air Cargo",
+  "ANA Cargo",
+  "Lufthansa Cargo",
+  "DHL Aviation",
+  "FedEx Express",
+];
+
 const SEA_ORIGIN_PORTS = [
   "Tanjung Priok, Jakarta (IDJKT)",
   "Tanjung Perak, Surabaya (IDSUB)",
@@ -101,6 +127,7 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
   const [nomorAWB, setNomorAWB] = useState("");
   const [nomorBL, setNomorBL] = useState("");
   const [carrierName, setCarrierName] = useState("");
+  const [carrierCustomMode, setCarrierCustomMode] = useState(false);
   const [portOfLoading, setPortOfLoading] = useState(DEFAULT_SEA_POL);
   const [polCustomMode, setPolCustomMode] = useState(false);
   const [portOfDischarge, setPortOfDischarge] = useState("");
@@ -112,6 +139,7 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const carrierOptions = moda === "SEA" ? SEA_CARRIERS : AIR_CARRIERS;
   const originOptions = moda === "SEA" ? SEA_ORIGIN_PORTS : AIR_ORIGIN_PORTS;
   const destinationOptions =
     moda === "SEA" ? SEA_DESTINATION_PORTS : AIR_DESTINATION_PORTS;
@@ -119,6 +147,7 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
 
   function handleModaChange(nextModa: Moda) {
     setModa(nextModa);
+    const nextCarriers = nextModa === "SEA" ? SEA_CARRIERS : AIR_CARRIERS;
     const nextOrigins =
       nextModa === "SEA" ? SEA_ORIGIN_PORTS : AIR_ORIGIN_PORTS;
     const nextDests =
@@ -126,6 +155,9 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
     const nextTransits =
       nextModa === "SEA" ? SEA_TRANSIT_PORTS : AIR_TRANSIT_PORTS;
 
+    if (!carrierCustomMode && carrierName && !nextCarriers.includes(carrierName)) {
+      setCarrierName("");
+    }
     if (!polCustomMode && !nextOrigins.includes(portOfLoading)) {
       setPortOfLoading(nextModa === "AIR" ? DEFAULT_AIR_POL : DEFAULT_SEA_POL);
     }
@@ -295,17 +327,44 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
               <label htmlFor="bk-carrier">
                 Carrier<span className="req">*</span>
               </label>
-              <input
+              <select
                 id="bk-carrier"
-                type="text"
-                value={carrierName}
-                onChange={(e) => setCarrierName(e.target.value)}
-                placeholder={
-                  moda === "SEA"
-                    ? "Nama pelayaran (mis. Maersk, Hapag-Lloyd)"
-                    : "Nama maskapai (mis. Garuda Cargo, SQ Cargo)"
-                }
-              />
+                value={carrierCustomMode ? CUSTOM_OPTION : carrierName}
+                onChange={(e) => {
+                  if (e.target.value === CUSTOM_OPTION) {
+                    setCarrierCustomMode(true);
+                    setCarrierName("");
+                  } else {
+                    setCarrierCustomMode(false);
+                    setCarrierName(e.target.value);
+                  }
+                }}
+              >
+                <option value="">
+                  {moda === "SEA"
+                    ? "Pilih pelayaran (SEA)..."
+                    : "Pilih maskapai kargo (AIR)..."}
+                </option>
+                {carrierOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+                <option value={CUSTOM_OPTION}>Lainnya (ketik manual)...</option>
+              </select>
+              {carrierCustomMode && (
+                <input
+                  type="text"
+                  value={carrierName}
+                  onChange={(e) => setCarrierName(e.target.value)}
+                  placeholder={
+                    moda === "SEA"
+                      ? "Ketik nama pelayaran lainnya"
+                      : "Ketik nama maskapai kargo lainnya"
+                  }
+                  style={{ marginTop: "6px" }}
+                />
+              )}
             </div>
 
             <div className={`f${moda !== "SEA" ? " field-muted" : ""}`}>
