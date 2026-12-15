@@ -96,6 +96,153 @@ export interface SendEmailResult {
   provider: "gmail" | "resend" | "simulation";
 }
 
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Mengubah teks email ter-render menjadi format HTML korporat PT HGINDO yang
+ * ringan, aman untuk Gmail/Outlook, dan ramah filter anti-spam (multipart HTML + text).
+ */
+export function buildCorporateEmailHtml(params: {
+  subject: string;
+  body: string;
+}): string {
+  const rawLines = params.body.replace(/\r\n/g, "\n").split("\n");
+  let trackingUrl: string | null = null;
+  const contentLines: string[] = [];
+
+  for (const line of rawLines) {
+    const urlMatch = line.match(
+      /^(?:Tautan\s+(?:pelacakan\s+publik|tracking)[^:]*:\s*)(https?:\/\/\S+)\s*$/i
+    );
+    if (urlMatch) {
+      trackingUrl = urlMatch[1];
+      continue;
+    }
+    contentLines.push(line);
+  }
+
+  // Kelompokkan baris konten menjadi paragraf normal & kotak ringkasan key-value (Rute:, ETA:, dll.)
+  const blocks: string[] = [];
+  let kvBuffer: { key: string; val: string }[] = [];
+  let paraBuffer: string[] = [];
+
+  const flushPara = () => {
+    if (paraBuffer.length === 0) return;
+    const htmlLines = paraBuffer.map((l) => escapeHtml(l)).join("<br />");
+    blocks.push(
+      `<p style="margin:0 0 12px 0;font-size:14px;line-height:1.62;color:#27272a;">${htmlLines}</p>`
+    );
+    paraBuffer = [];
+  };
+
+  const flushKv = () => {
+    if (kvBuffer.length === 0) return;
+    const rows = kvBuffer
+      .map(
+        ({ key, val }) =>
+          `<tr><td style="padding:3px 0;font-size:13px;line-height:1.55;color:#71717a;width:155px;vertical-align:top;">${escapeHtml(
+            key
+          )}</td><td style="padding:3px 0;font-size:13px;line-height:1.55;color:#18181b;font-weight:600;vertical-align:top;">${escapeHtml(
+            val
+          )}</td></tr>`
+      )
+      .join("");
+    blocks.push(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0;background:#fafafa;border:1px solid #e4e4e7;border-radius:6px;"><tr><td style="padding:11px 14px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr></table>`
+    );
+    kvBuffer = [];
+  };
+
+  for (const rawLine of contentLines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      flushPara();
+      flushKv();
+      continue;
+    }
+
+    const kvMatch = trimmed.match(
+      /^(Rute|Nomor AWB\/BL|Estimasi tiba \(ETA\)|ETA|Dokumen terlampir|Status terakhir|Sisa free time|Skor risiko)\s*:\s*(.+)$/i
+    );
+    if (kvMatch) {
+      flushPara();
+      kvBuffer.push({ key: kvMatch[1], val: kvMatch[2] });
+    } else {
+      flushKv();
+      paraBuffer.push(trimmed);
+    }
+  }
+  flushPara();
+  flushKv();
+
+  const badgeLabel = params.subject.toLowerCase().includes("konfirmasi booking")
+    ? "Konfirmasi Booking"
+    : params.subject.toLowerCase().includes("peringatan") ||
+        params.subject.toLowerCase().includes("demurrage")
+      ? "Peringatan Risiko"
+      : "Notifikasi Pengiriman";
+
+  const ctaSection = trackingUrl
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 6px 0;"><tr><td style="border-radius:6px;background:#1d4ed8;"><a href="${escapeHtml(
+        trackingUrl
+      )}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 18px;font-size:13.5px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px;">Lacak Status Pengiriman</a></td></tr></table>`
+    : "";
+
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(params.subject)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f5;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:8px;overflow:hidden;">
+          <tr>
+            <td style="padding:16px 22px;border-bottom:1px solid #e4e4e7;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <div style="font-size:15px;font-weight:700;color:#0b1d51;letter-spacing:-0.01em;">PT HGINDO</div>
+                    <div style="font-size:11.5px;color:#71717a;margin-top:2px;">PT Hubungan Global Indonesia &middot; Freight Forwarding</div>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="display:inline-block;font-size:11px;font-weight:600;color:#1d4ed8;background-color:#eff6ff;border:1px solid #bfdbfe;padding:3px 10px;border-radius:99px;white-space:nowrap;">${escapeHtml(
+                      badgeLabel
+                    )}</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 22px 18px 22px;">
+              ${blocks.join("\n              ")}
+              ${ctaSection}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:13px 22px;background-color:#fafafa;border-top:1px solid #e4e4e7;font-size:11.5px;line-height:1.55;color:#71717a;">
+              Email ini dikirim oleh Sistem Informasi Pelacakan Pengiriman <strong style="color:#3f3f46;">PT Hubungan Global Indonesia (HGINDO)</strong>. Jika ada pertanyaan mengenai dokumen atau jadwal kargo, silakan balas email ini secara langsung.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 /**
  * Mengirim email melalui:
  * 1. Gmail SMTP (nodemailer) jika GMAIL_USER & GMAIL_APP_PASSWORD terisi (bisa kirim ke semua email gratis).
@@ -122,6 +269,11 @@ export async function dispatchEmail(params: {
     };
   }
 
+  const html = buildCorporateEmailHtml({
+    subject: params.subject,
+    body: params.body,
+  });
+
   // 1. Prioritas utama: Gmail SMTP (Gratis tanpa domain, bisa kirim ke semua penerima)
   if (isGmailSmtpConfigured()) {
     try {
@@ -140,9 +292,11 @@ export async function dispatchEmail(params: {
 
       await transporter.sendMail({
         from: `${senderName} <${gmailUser}>`,
+        replyTo: gmailUser,
         to: recipient,
         subject: params.subject,
         text: params.body,
+        html,
       });
 
       return {
@@ -191,6 +345,7 @@ export async function dispatchEmail(params: {
       to: [recipient],
       subject: params.subject,
       text: params.body,
+      html,
     });
 
     if (error) {
