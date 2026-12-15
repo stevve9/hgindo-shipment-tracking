@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CopyIdButton } from "@/components/CopyIdButton";
 import {
   formatLongIndonesianDate,
   formatShortDateTime,
@@ -25,7 +26,7 @@ export default async function BerandaPage() {
             Update status
           </Link>
           <Link className="btn p" href="/booking/baru">
-            Buat booking
+            Add Shipment Booking
           </Link>
         </div>
       </div>
@@ -100,12 +101,15 @@ export default async function BerandaPage() {
               summary.actionRequired.map((row) => (
                 <tr key={row.shipment.idShipment}>
                   <td>
-                    <Link
-                      className="mono"
-                      href={`/booking/${row.shipment.idShipment}`}
-                    >
-                      {row.shipment.idShipment}
-                    </Link>
+                    <span className="id-cell">
+                      <Link
+                        className="mono"
+                        href={`/booking/${row.shipment.idShipment}`}
+                      >
+                        {row.shipment.idShipment}
+                      </Link>
+                      <CopyIdButton value={row.shipment.idShipment} />
+                    </span>
                   </td>
                   <td>{row.customerName}</td>
                   <td>{row.shipment.moda}</td>

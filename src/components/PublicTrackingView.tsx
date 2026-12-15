@@ -1,6 +1,7 @@
 import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
+import { CopyIdButton } from "@/components/CopyIdButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TRACKING_STAGE_SEQUENCE } from "@/lib/constants";
 import {
@@ -169,7 +170,14 @@ export function PublicTrackingView({
   }
 
   // Cabang valid UC-11 (sesuai 02-linimasa-dokumen-pengiriman.html)
-  const { shipment, statusLogs, documents, latestPrediction, signedToken } = data;
+  const {
+    shipment,
+    customerName,
+    statusLogs,
+    documents,
+    latestPrediction,
+    signedToken,
+  } = data;
   const primaryRef =
     shipment.moda === "AIR"
       ? shipment.nomorAWB
@@ -228,9 +236,12 @@ export function PublicTrackingView({
           </span>
         </div>
 
-        <p className="sub">
-          {shipment.idShipment} · {shipment.portOfLoading} →{" "}
-          {shipment.portOfDischarge}
+        <p className="sub" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px" }}>
+          <span className="mono">{shipment.idShipment}</span>
+          <CopyIdButton value={shipment.idShipment} />
+          <span>
+            · {shipment.portOfLoading} → {shipment.portOfDischarge}
+          </span>
         </p>
 
         <div className="track-stepper" aria-label="Progres pengiriman">
@@ -273,6 +284,14 @@ export function PublicTrackingView({
             borderBottom: "1px solid var(--bd)",
           }}
         >
+          {customerName && (
+            <>
+              <dt>Customer</dt>
+              <dd>
+                <b>{customerName}</b>
+              </dd>
+            </>
+          )}
           <dt>Posisi terkini</dt>
           <dd>{latestPosition}</dd>
           <dt>Estimasi tiba (ETA)</dt>

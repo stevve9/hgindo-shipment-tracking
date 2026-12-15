@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Predictive Analysis — HGINDO Shipment Tracking System</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEs2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNS41LjAiPgogPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyIKICAgIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIKICAgIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIKICAgIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIgogICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgdGlmZjpJbWFnZUxlbmd0aD0iMzIiCiAgIHRpZmY6SW1hZ2VXaWR0aD0iMzIiCiAgIHRpZmY6UmVzb2x1dGlvblVuaXQ9IjIiCiAgIHRpZmY6WFJlc29sdXRpb249IjcyLjAiCiAgIHRpZmY6WVJlc29sdXRpb249IjcyLjAiCiAgIGV4aWY6UGl4ZWxYRGltZW5zaW9uPSIzMiIKICAgZXhpZjpQaXhlbFlEaW1lbnNpb249IjMyIgogICBleGlmOkNvbG9yU3BhY2U9IjEiCiAgIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiCiAgIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIKICAgeG1wOk1vZGlmeURhdGU9IjIwMjEtMTAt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" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+  <style>
+/**
+ * Design System HGINDO Shipment Tracking System
+ * Mengikuti persis token warna, tipografi, grid, tabel, form, timeline, dan
+ * komponen dari 18 file desain UI/UX Figma (hgindo-ui-figma), dengan layout
+ * responsif penuh (tanpa kunci lebar 1440px).
+ */
+
+:root {
+  --bg: #ffffff;
+  --s: #f4f4f5;
+  --tx: #09090b;
+  --t2: #52525b;
+  --ph: #71717a;
+  --bd: #d4d4d8;
+  --ac: #1d4ed8;
+  --on: #ffffff;
+  --ok: #15803d;
+  --wr: #b45309;
+  --er: #b91c1c;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #09090b;
+    --s: #121214;
+    --tx: #fafafa;
+    --t2: #a1a1aa;
+    --ph: #71717a;
+    --bd: rgba(255, 255, 255, 0.12);
+    --ac: #6b9bff;
+    --on: #09090b;
+    --ok: #4ade80;
+    --wr: #fbbf24;
+    --er: #f87171;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #09090b;
+  --s: #121214;
+  --tx: #fafafa;
+  --t2: #a1a1aa;
+  --ph: #71717a;
+  --bd: rgba(255, 255, 255, 0.12);
+  --ac: #6b9bff;
+  --on: #09090b;
+  --ok: #4ade80;
+  --wr: #fbbf24;
+  --er: #f87171;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--ac);
+}
+
+/* Shell aplikasi internal */
+.app {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100vh;
+}
+
+nav.sidebar {
+  border-right: 1px solid var(--bd);
+  background: var(--s);
+  padding: 20px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  padding: 0 8px 20px;
+  font-size: 15px;
+  color: var(--tx);
+  text-decoration: none;
+  display: block;
+}
+
+.brand small {
+  display: block;
+  color: var(--t2);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--bd);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brand-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--tx);
+}
+
+nav.sidebar h6 {
+  margin: 18px 8px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--t2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+nav.sidebar a,
+nav.sidebar button.nav-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--tx);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+nav.sidebar a:hover,
+nav.sidebar button.nav-btn:hover {
+  background: var(--bd);
+}
+
+nav.sidebar a.on {
+  background: var(--tx);
+  color: var(--bg);
+  font-weight: 500;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 1px;
+}
+
+main {
+  padding: 32px 40px 64px;
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.sub {
+  color: var(--t2);
+  margin: 4px 0 0;
+  max-width: 65ch;
+}
+
+h2 {
+  font-size: 14px;
+  margin: 32px 0 12px;
+  letter-spacing: -0.01em;
+}
+
+/* Tombol */
+.btn {
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--bd);
+  background: var(--bg);
+  color: var(--tx);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn:hover {
+  background: var(--s);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn.p {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: var(--on);
+}
+
+.btn.p:hover {
+  filter: brightness(1.08);
+  background: var(--ac);
+}
+
+.btn.danger {
+  color: var(--er);
+  border-color: var(--bd);
+}
+
+.btn.danger:hover {
+  border-color: var(--er);
+}
+
+.btn.icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.btn.icon-btn.sm {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+}
+
+.btn.sm-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.track-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.track-step-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--bd);
+  margin-bottom: 6px;
+}
+
+.track-step-bar.done {
+  background: var(--ac);
+}
+
+.track-step-bar.active {
+  background: var(--wr);
+}
+
+.track-step-bar.done-final {
+  background: var(--ok);
+}
+
+.track-step-label {
+  font-size: 12px;
+  color: var(--t2);
+}
+
+.track-step-label.reached {
+  color: var(--tx);
+  font-weight: 500;
+}
+
+.track-step-label.current {
+  color: var(--tx);
+  font-weight: 600;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--bd);
+  margin: 0 2px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--bd);
+  background: transparent;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.back-link:hover {
+  background: var(--s);
+  color: var(--tx);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Deretan metrik bergaris */
+.meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--bd);
+  border-bottom: 1px solid var(--bd);
+}
+
+.meta > div {
+  padding: 16px 16px 16px 0;
+  display: block;
+}
+
+.meta > a.meta-link {
+  padding: 16px;
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 180ms ease;
+}
+
+.meta > div + div,
+.meta > a.meta-link + a.meta-link {
+  padding-left: 16px;
+  border-left: 1px solid var(--bd);
+}
+
+.meta > a.meta-link:hover {
+  background: var(--s);
+}
+
+.meta-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meta-arrow {
+  font-size: 13px;
+  color: var(--t2);
+  opacity: 0;
+  transform: translate(-2px, 2px);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.meta a.meta-link:hover .meta-arrow {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+.meta b {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.meta span {
+  color: var(--t2);
+  font-size: 13px;
+}
+
+.meta span.tag.ok {
+  color: var(--ok);
+  font-size: 12px;
+}
+
+.meta span.tag.wr {
+  color: var(--wr);
+  font-size: 12px;
+}
+
+.meta span.tag.er {
+  color: var(--er);
+  font-size: 12px;
+}
+
+.risk-bar {
+  margin-top: 6px;
+  height: 5px;
+  width: 100%;
+  border-radius: 99px;
+  background: var(--bd);
+  overflow: hidden;
+}
+
+.risk-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.risk-bar-fill.ok {
+  background: var(--ok);
+}
+
+.risk-bar-fill.wr {
+  background: var(--wr);
+}
+
+.risk-bar-fill.er {
+  background: var(--er);
+}
+
+/* Tabel */
+.tw {
+  overflow-x: auto;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--t2);
+  font-size: 12px;
+  padding: 9px 14px;
+  background: var(--s);
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 14px;
+  border-top: 1px solid var(--bd);
+  white-space: nowrap;
+}
+
+tr.sel td {
+  background: var(--s);
+}
+
+tr.sel td:first-child {
+  box-shadow: inset 3px 0 0 var(--ac);
+}
+
+.search-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--t2);
+  pointer-events: none;
+}
+
+.search-wrap input {
+  padding-left: 32px;
+}
+
+.btn-right {
+  margin-left: auto;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.field-head label {
+  margin-bottom: 0;
+}
+
+.req {
+  color: var(--er);
+  margin-left: 2px;
+}
+
+.opt-tag {
+  font-size: 11.5px;
+  color: var(--t2);
+  font-weight: 400;
+}
+
+.field-muted {
+  opacity: 0.5;
+  transition: opacity 160ms ease;
+}
+
+.moda-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--s);
+  min-height: 38px;
+}
+
+.moda-toggle button {
+  font: inherit;
+  font-weight: 500;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.moda-toggle button.on {
+  background: var(--bg);
+  color: var(--tx);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+tbody tr.clickable {
+  cursor: pointer;
+}
+
+tbody tr.clickable:hover td {
+  background: var(--s);
+}
+
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+}
+
+table a.mono {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+table a.mono:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 32px 0 12px;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.section-link {
+  font-size: 13px;
+  color: var(--t2);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.section-link:hover {
+  color: var(--tx);
+}
+
+h1.mono {
+  font-size: 22px;
+}
+
+/* Tag status & kategori risiko */
+.tag {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  display: inline-block;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.wr {
+  color: var(--wr);
+}
+
+.er {
+  color: var(--er);
+}
+
+.mu {
+  color: var(--t2);
+}
+
+/* Form */
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--tx);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select {
+  height: 38px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ph);
+  opacity: 1;
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.f {
+  margin-bottom: 14px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--t2);
+  margin-top: 4px;
+}
+
+.g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.pane {
+  border-left: 1px solid var(--bd);
+  padding-left: 32px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.kv dt {
+  color: var(--t2);
+}
+
+.kv dd {
+  margin: 0;
+}
+
+/* Linimasa (Timeline) */
+.tl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tl li {
+  position: relative;
+  padding: 0 0 18px 22px;
+  border-left: 1px solid var(--bd);
+  margin-left: 4px;
+}
+
+.tl li::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bd);
+}
+
+.tl li.d::before {
+  background: var(--ac);
+}
+
+.tl li.c::before {
+  background: var(--tx);
+  box-shadow: 0 0 0 3px var(--bd);
+}
+
+.tl li.e::before {
+  background: var(--er);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--er) 20%, transparent);
+}
+
+.tl small {
+  color: var(--t2);
+  display: block;
+}
+
+/* Alert & Kotak Info */
+.alert {
+  border: 1px solid var(--bd);
+  border-left: 3px solid var(--er);
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 12px 0;
+  background: var(--bg);
+}
+
+.alert.w {
+  border-left-color: var(--wr);
+}
+
+.alert.s {
+  border-left-color: var(--ok);
+}
+
+.alert.info {
+  border-left-color: var(--ac);
+}
+
+.drop {
+  border: 1px dashed var(--bd);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  color: var(--t2);
+}
+
+/* Layout halaman publik & login */
+.bare {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+.login-theme-corner {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 10;
+}
+
+.mobile-bar {
+  display: none;
+}
+
+.sidebar-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* Tab Sign In / Sign Up mengikuti gaya minimalis */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--s);
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  font: inherit;
+  font-weight: 500;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+}
+
+.tabs button.on {
+  background: var(--bg);
+  color: var(--tx);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.mail {
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--s);
+  white-space: pre-line;
+  font-size: 13px;
+}
+
+.mail-card {
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--s);
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.mail-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 6px 12px;
+}
+
+.mail-head-label {
+  color: var(--t2);
+}
+
+.mail-body {
+  padding: 16px;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.track-url-box {
+  padding: 8px 10px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: var(--s);
+  font-size: 12px;
+  color: var(--t2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  padding: 1px 6px;
+  background: var(--s);
+}
+
+/* Landing Page (UI tambahan konsisten dengan design system) */
+.landing-nav {
+  border-bottom: 1px solid var(--bd);
+  padding: 14px 0;
+}
+
+.landing-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-inline: 24px;
+}
+
+.landing-hero {
+  padding: 44px 0 32px;
+}
+
+.landing-hero h1 {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  max-width: 22ch;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  border-top: 1px solid var(--bd);
+  padding-top: 32px;
+  margin-top: 32px;
+}
+
+.feature-item h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.feature-item p {
+  margin: 0;
+  color: var(--t2);
+  font-size: 13px;
+}
+
+.mode-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--bd);
+  color: var(--t2);
+  background: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  nav.sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: auto;
+    padding: 10px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--bd);
+  }
+
+  .mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sidebar-desktop-brand {
+    display: none;
+  }
+
+  .sidebar-body {
+    display: none;
+    padding-top: 12px;
+    margin-top: 10px;
+    border-top: 1px solid var(--bd);
+  }
+
+  .sidebar-body.open {
+    display: flex;
+    animation: hgAlertIn 180ms ease both;
+  }
+
+  .sidebar-footer {
+    margin-top: 14px !important;
+  }
+
+  main {
+    padding: 24px 16px;
+  }
+
+  .split,
+  .g2,
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pane {
+    border: 0;
+    padding: 0;
+  }
+
+  .meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media print {
+  nav.sidebar,
+  .no-print {
+    display: none !important;
+  }
+
+  .app {
+    display: block;
+  }
+
+  main {
+    padding: 0;
+  }
+}
+
+/* ============================================================================
+ * Animasi & Micro-Interactions Halus (tetap profesional & ringan)
+ * ========================================================================== */
+
+@keyframes hgFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hgAlertIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hgPulseDot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--bd);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ac) 28%, transparent);
+  }
+}
+
+body {
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.page-enter,
+.bare,
+.login-card {
+  animation: hgFadeUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.delay-1 {
+  animation-delay: 80ms;
+}
+
+.delay-2 {
+  animation-delay: 160ms;
+}
+
+/* Top route transition bar */
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.route-progress-bar {
+  height: 100%;
+  background: var(--ac);
+  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Transisi halus tombol, back-link, dan ikon tema */
+.btn {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 140ms ease,
+    filter 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn.icon-btn svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn.icon-btn:hover svg {
+  transform: rotate(15deg) scale(1.06);
+}
+
+.back-link {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 140ms ease;
+}
+
+.back-link svg {
+  transition: transform 160ms ease;
+}
+
+.back-link:hover svg {
+  transform: translateX(-2px);
+}
+
+/* Transisi sidebar, tabs, chip, dan form */
+nav.sidebar a,
+nav.sidebar button.nav-btn {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    padding-left 150ms ease;
+}
+
+nav.sidebar a:hover:not(.on),
+nav.sidebar button.nav-btn:hover {
+  padding-left: 11px;
+}
+
+.tabs button {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+input,
+select,
+textarea {
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 16%, transparent);
+  outline: none;
+}
+
+tbody tr td {
+  transition: background-color 140ms ease;
+}
+
+tbody tr:hover td {
+  background: color-mix(in srgb, var(--s) 70%, transparent);
+}
+
+.meta div {
+  transition: background-color 180ms ease;
+}
+
+.drop {
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.drop:hover {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 5%, transparent);
+  color: var(--tx);
+}
+
+.chip {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 120ms ease;
+}
+
+.chip:hover {
+  border-color: var(--ac);
+  transform: translateY(-1px);
+}
+
+.alert {
+  animation: hgAlertIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Efek denyut halus pada titik status aktif di linimasa */
+.tl li.c::before {
+  animation: hgPulseDot 2.6s ease-in-out infinite;
+}
+
+/* Kartu fitur & kotak lacak pada Landing Page */
+.track-card {
+  transition: border-color 180ms ease, box-shadow 200ms ease;
+}
+
+.track-card:hover {
+  border-color: color-mix(in srgb, var(--ac) 45%, var(--bd));
+}
+
+.feature-item {
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.feature-item:hover {
+  border-color: var(--bd);
+  background: var(--s);
+  transform: translateY(-2px);
+}
+
+/* Tombol salin ID Shipment inline di tabel & halaman detail */
+.id-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copy-inline-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.copy-inline-btn:hover {
+  background: var(--s);
+  border-color: var(--bd);
+  color: var(--tx);
+}
+
+.copy-inline-btn[data-copied="true"] {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--bd));
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+    /* Nonaktifkan animasi masuk agar import Figma (html.to.design) menangkap kontras penuh 100% */
+    *, *::before, *::after {
+      animation: none !important;
+    }
+  </style>
+</head>
+<body>
+<div hidden=""></div><div class="app"><nav class="sidebar" aria-label="Navigasi utama"><div class="mobile-bar"><a class="brand" style="padding:0" href="02-beranda.html"><span class="brand-lockup"><span class="brand-icon-wrap" style="width:26px;height:26px"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEs2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNS41LjAiPgogPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyIKICAgIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIKICAgIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIKICAgIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIgogICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgdGlmZjpJbWFnZUxlbmd0aD0iMzIiCiAgIHRpZmY6SW1hZ2VXaWR0aD0iMzIiCiAgIHRpZmY6UmVzb2x1dGlvblVuaXQ9IjIiCiAgIHRpZmY6WFJlc29sdXRpb249IjcyLjAiCiAgIHRpZmY6WVJlc29sdXRpb249IjcyLjAiCiAgIGV4aWY6UGl4ZWxYRGltZW5zaW9uPSIzMiIKICAgZXhpZjpQaXhlbFlEaW1lbnNpb249IjMyIgogICBleGlmOkNvbG9yU3BhY2U9IjEiCiAgIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiCiAgIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIKICAgeG1wOk1vZGlmeURhdGU9IjIwMjEtMTAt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" alt="Ikon PT HGINDO" width="18" height="18" style="object-fit:contain;display:block"/></span><span class="brand-text"><span class="brand-title">HGIndo</span><small>Sistem Informasi Logistik</small></span></span></a><div class="row" style="gap:6px"><button type="button" class="btn icon-btn sm" aria-label="Ubah ke tema gelap" title="Ubah ke tema gelap"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></button><button type="button" class="btn icon-btn sm" aria-label="Buka menu navigasi" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button></div></div><div class="sidebar-body"><div class="sidebar-desktop-brand"><a class="brand" href="02-beranda.html"><span class="brand-lockup"><span class="brand-icon-wrap" style="width:34px;height:34px"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEs2lUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4KPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNS41LjAiPgogPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyIKICAgIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIKICAgIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIKICAgIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIgogICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgdGlmZjpJbWFnZUxlbmd0aD0iMzIiCiAgIHRpZmY6SW1hZ2VXaWR0aD0iMzIiCiAgIHRpZmY6UmVzb2x1dGlvblVuaXQ9IjIiCiAgIHRpZmY6WFJlc29sdXRpb249IjcyLjAiCiAgIHRpZmY6WVJlc29sdXRpb249IjcyLjAiCiAgIGV4aWY6UGl4ZWxYRGltZW5zaW9uPSIzMiIKICAgZXhpZjpQaXhlbFlEaW1lbnNpb249IjMyIgogICBleGlmOkNvbG9yU3BhY2U9IjEiCiAgIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiCiAgIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIKICAgeG1wOk1vZGlmeURhdGU9IjIwMjEtMTAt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" alt="Ikon PT HGINDO" width="24" height="24" style="object-fit:contain;display:block"/></span><span class="brand-text"><span class="brand-title">HGIndo</span><small>Sistem Informasi Logistik</small></span></span></a></div><a class="" href="02-beranda.html">Beranda</a><div><h6>Linimasa Tracking</h6><a class="" href="03-portal-tracking-publik.html">Portal Tracking &amp; Dokumen</a></div><div><h6>Data Master</h6><a class="" href="05-data-customer.html">Data Customer</a><a class="" href="06-data-agen-hgindo.html">Data Agen HGINDO</a><a class="" href="07-data-agen-luar-negeri.html">Data Agen Luar Negeri</a></div><div><h6>Booking</h6><a class="" href="08-buat-booking-baru.html">Add Shipment Booking</a><a class="" href="09-daftar-booking.html">Daftar Booking</a></div><div><h6>Update Status</h6><a class="" href="11-update-status-shipment.html">Update Status Shipment</a><a class="" href="12-kirim-pre-alert.html">Kirim Pre-Alert</a></div><div><h6>Email</h6><a class="" href="13-template-email.html">Template Email</a><a class="" href="14-email-delivery-logs.html">Email Delivery Logs</a></div><div><h6>Analisis AI</h6><a class="on" href="15-ai-predictive-analysis.html">AI Predictive Analysis</a><a class="" href="16-monitor-high-risk-alerts.html">Monitor High-Risk Alerts</a></div><div><h6>Laporan</h6><a class="" href="17-laporan-pengiriman.html">Laporan Pengiriman</a><a class="" href="18-laporan-demurrage-risk.html">Laporan Demurrage Risk</a></div><h6>Akun</h6><button type="button" class="nav-btn">Keluar (Bagas Pratama)</button><div class="sidebar-footer" style="margin-top:auto;padding-top:14px;margin-inline:4px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="mode-badge">Supabase Live</span><button type="button" class="btn icon-btn sm" aria-label="Ubah ke tema gelap" title="Ubah ke tema gelap"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></button></div></div></nav><main class="page-enter"><div><div class="top"><div><h1>AI Predictive Analysis</h1><p class="sub">Perkiraan ETA dan risiko keterlambatan per shipment (skor 0–100: Low &lt; 40, Medium 40–69,99, High ≥ 70).</p></div><div class="row"><button type="button" class="btn" title="Uji kondisi gagal UC-06 saat layanan AI bermasalah">Simulasi AI gangguan</button><button type="button" class="btn p">Hitung ulang</button></div></div><div class="row" style="margin-bottom:20px"><div style="min-width:300px"><div class="f" style="margin-bottom:0"><label for="ai-shipment">Shipment</label><select id="ai-shipment"><option value="SHP-2026-0005" selected="">SHP-2026-0005<!-- --> ·<!-- --> <!-- -->IDJKT → DEHAM<!-- --> <!-- -->(<!-- -->Received<!-- -->)</option><option value="SHP-2026-0004">SHP-2026-0004<!-- --> ·<!-- --> <!-- -->IDJKT → USLAX<!-- --> <!-- -->(<!-- -->Booking Dibuat<!-- -->)</option><option value="SHP-2026-0006">SHP-2026-0006<!-- --> ·<!-- --> <!-- -->IDCGK → JPNRT<!-- --> <!-- -->(<!-- -->Landing<!-- -->)</option><option value="SHP-2026-0003">SHP-2026-0003<!-- --> ·<!-- --> <!-- -->IDCGK → AUSYD<!-- --> <!-- -->(<!-- -->Landing<!-- -->)</option><option value="SHP-2026-0002">SHP-2026-0002<!-- --> ·<!-- --> <!-- -->IDSUB → SGSIN<!-- --> <!-- -->(<!-- -->Departure<!-- -->)</option><option value="SHP-2026-0001">SHP-2026-0001<!-- --> ·<!-- --> <!-- -->IDJKT → NLRTM<!-- --> <!-- -->(<!-- -->Transit<!-- -->)</option></select></div></div></div><div class="meta"><div><b>31 Des 2026</b><span>ETA prediksi</span></div><div><b>+1 hari</b><span>Estimasi keterlambatan</span></div><div><div class="row" style="gap:8px;align-items:center"><b>46,00</b><span class="tag wr">Medium</span></div><div class="risk-bar" aria-hidden="true"><div class="risk-bar-fill wr" style="width:46%"></div></div><span style="display:block;margin-top:4px">Skor risiko (0–100)</span></div><div><b>5 hari</b><span>Free time sisa</span></div></div><p class="hint">Terakhir dihitung 8 Des 2026, 20.27 · Jadwal standar: 30 Des 2026 · Status: Received.</p><h2>Semua shipment aktif</h2><div class="tw"><table><thead><tr><th>Shipment</th><th>Rute</th><th>ETA prediksi</th><th>Delay</th><th>Skor</th><th>Kategori</th><th>Free time sisa</th></tr></thead><tbody><tr class="clickable sel"><td><a class="mono" href="10-detail-booking.html">SHP-2026-0005</a></td><td>IDJKT → DEHAM</td><td>31 Des 2026</td><td>1 hari</td><td>46,00</td><td><span class="tag wr">Medium</span></td><td>5 hari</td></tr><tr class="clickable"><td><a class="mono" href="10-detail-booking.html">SHP-2026-0004</a></td><td>IDJKT → USLAX</td><td>27 Des 2026</td><td>1 hari</td><td>24,00</td><td><span class="tag ok">Low</span></td><td>10 hari</td></tr><tr class="clickable"><td><a class="mono" href="10-detail-booking.html">SHP-2026-0006</a></td><td>IDCGK → JPNRT</td><td>5 Des 2026</td><td>0 hari</td><td>84,00</td><td><span class="tag er">High</span></td><td><b class="er">1<!-- --> hari</b></td></tr><tr class="clickable"><td><a class="mono" href="10-detail-booking.html">SHP-2026-0003</a></td><td>IDCGK → AUSYD</td><td>5 Des 2026</td><td>0 hari</td><td>91,00</td><td><span class="tag er">High</span></td><td><b class="er">0<!-- --> hari</b></td></tr><tr class="clickable"><td><a class="mono" href="10-detail-booking.html">SHP-2026-0002</a></td><td>IDSUB → SGSIN</td><td>12 Des 2026</td><td>0 hari</td><td>18,50</td><td><span class="tag ok">Low</span></td><td>7 hari</td></tr><tr class="clickable"><td><a class="mono" href="10-detail-booking.html">SHP-2026-0001</a></td><td>IDJKT → NLRTM</td><td>16 Des 2026</td><td>2 hari</td><td>58,00</td><td><span class="tag wr">Medium</span></td><td>7 hari</td></tr></tbody></table></div></div></main></div>
+<script>
+(function(){
+  var q = new URLSearchParams(window.location.search).get('theme');
+  var saved = q || window.localStorage.getItem('hgindo-theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.querySelectorAll('button[aria-label*="tema"]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      window.localStorage.setItem('hgindo-theme', next);
+    });
+  });
+})();
+</script>
+</body>
+</html>

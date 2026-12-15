@@ -11,6 +11,85 @@ interface CreateBookingFormProps {
 
 const DEFAULT_SEA_POL = "Tanjung Priok, Jakarta (IDJKT)";
 const DEFAULT_AIR_POL = "Soekarno-Hatta, Jakarta (IDCGK)";
+const CUSTOM_OPTION = "__CUSTOM__";
+
+const SEA_ORIGIN_PORTS = [
+  "Tanjung Priok, Jakarta (IDJKT)",
+  "Tanjung Perak, Surabaya (IDSUB)",
+  "Belawan, Medan (IDBLW)",
+  "Tanjung Emas, Semarang (IDSRG)",
+  "Makassar (IDMAK)",
+  "Batam (IDBTH)",
+  "Singapore (SGSIN)",
+  "Shanghai (CNSHA)",
+  "Hong Kong (HKHKG)",
+  "Rotterdam (NLRTM)",
+  "Hamburg (DEHAM)",
+  "Los Angeles (USLAX)",
+];
+
+const SEA_DESTINATION_PORTS = [
+  "Singapore (SGSIN)",
+  "Rotterdam (NLRTM)",
+  "Hamburg (DEHAM)",
+  "Los Angeles (USLAX)",
+  "Long Beach (USLGB)",
+  "Hong Kong (HKHKG)",
+  "Shanghai (CNSHA)",
+  "Port Klang (MYPKG)",
+  "Busan (KRPUS)",
+  "Tokyo (JPTYO)",
+  "Sydney (AUSYD)",
+  "Dubai Jebel Ali (AEJEA)",
+  "Tanjung Priok, Jakarta (IDJKT)",
+  "Tanjung Perak, Surabaya (IDSUB)",
+];
+
+const SEA_TRANSIT_PORTS = [
+  "Singapura (SGSIN)",
+  "Hong Kong (HKHKG)",
+  "Port Klang (MYPKG)",
+  "Tanjung Pelepas (MYTPP)",
+  "Busan (KRPUS)",
+  "Dubai Jebel Ali (AEJEA)",
+  "Colombo (LKCMB)",
+  "Rotterdam (NLRTM)",
+];
+
+const AIR_ORIGIN_PORTS = [
+  "Soekarno-Hatta, Jakarta (IDCGK)",
+  "Juanda, Surabaya (IDSUB)",
+  "Ngurah Rai, Bali (IDDPS)",
+  "Kualanamu, Medan (IDKNO)",
+  "Changi Airport, Singapura (SIN)",
+  "Hong Kong Intl (HKG)",
+  "Tokyo Narita (JPNRT)",
+  "Sydney (AUSYD)",
+];
+
+const AIR_DESTINATION_PORTS = [
+  "Changi Airport, Singapura (SIN)",
+  "Sydney (AUSYD)",
+  "Tokyo Narita (JPNRT)",
+  "Hong Kong Intl (HKG)",
+  "Schiphol, Amsterdam (AMS)",
+  "Frankfurt Airport (FRA)",
+  "Los Angeles Intl (LAX)",
+  "Incheon, Seoul (ICN)",
+  "Dubai Intl (DXB)",
+  "Soekarno-Hatta, Jakarta (IDCGK)",
+  "Juanda, Surabaya (IDSUB)",
+];
+
+const AIR_TRANSIT_PORTS = [
+  "Singapura (SIN)",
+  "Hong Kong (HKG)",
+  "Kuala Lumpur (KUL)",
+  "Dubai Intl (DXB)",
+  "Doha Hamad (DOH)",
+  "Tokyo Narita (JPNRT)",
+  "Incheon, Seoul (ICN)",
+];
 
 export function CreateBookingForm({ customers }: CreateBookingFormProps) {
   const router = useRouter();
@@ -23,20 +102,42 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
   const [nomorBL, setNomorBL] = useState("");
   const [carrierName, setCarrierName] = useState("");
   const [portOfLoading, setPortOfLoading] = useState(DEFAULT_SEA_POL);
+  const [polCustomMode, setPolCustomMode] = useState(false);
   const [portOfDischarge, setPortOfDischarge] = useState("");
+  const [podCustomMode, setPodCustomMode] = useState(false);
   const [transitLocation, setTransitLocation] = useState("");
+  const [transitCustomMode, setTransitCustomMode] = useState(false);
   const [freeTimeDays, setFreeTimeDays] = useState("7");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const originOptions = moda === "SEA" ? SEA_ORIGIN_PORTS : AIR_ORIGIN_PORTS;
+  const destinationOptions =
+    moda === "SEA" ? SEA_DESTINATION_PORTS : AIR_DESTINATION_PORTS;
+  const transitOptions = moda === "SEA" ? SEA_TRANSIT_PORTS : AIR_TRANSIT_PORTS;
+
   function handleModaChange(nextModa: Moda) {
     setModa(nextModa);
-    // Otomatis sesuaikan default Port of Loading bila pengguna belum mengubahnya manual
-    if (nextModa === "AIR" && portOfLoading === DEFAULT_SEA_POL) {
-      setPortOfLoading(DEFAULT_AIR_POL);
-    } else if (nextModa === "SEA" && portOfLoading === DEFAULT_AIR_POL) {
-      setPortOfLoading(DEFAULT_SEA_POL);
+    const nextOrigins =
+      nextModa === "SEA" ? SEA_ORIGIN_PORTS : AIR_ORIGIN_PORTS;
+    const nextDests =
+      nextModa === "SEA" ? SEA_DESTINATION_PORTS : AIR_DESTINATION_PORTS;
+    const nextTransits =
+      nextModa === "SEA" ? SEA_TRANSIT_PORTS : AIR_TRANSIT_PORTS;
+
+    if (!polCustomMode && !nextOrigins.includes(portOfLoading)) {
+      setPortOfLoading(nextModa === "AIR" ? DEFAULT_AIR_POL : DEFAULT_SEA_POL);
+    }
+    if (!podCustomMode && portOfDischarge && !nextDests.includes(portOfDischarge)) {
+      setPortOfDischarge("");
+    }
+    if (
+      !transitCustomMode &&
+      transitLocation &&
+      !nextTransits.includes(transitLocation)
+    ) {
+      setTransitLocation("");
     }
   }
 
@@ -125,7 +226,7 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
     <div>
       <div className="top">
         <div>
-          <h1>Buat Booking Baru</h1>
+          <h1>Add Shipment Booking</h1>
           <p className="sub">
             Isi data rute dan moda. Status awal otomatis &ldquo;Booking
             Dibuat&rdquo;.
@@ -245,28 +346,88 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
               <label htmlFor="bk-pol">
                 Port of loading<span className="req">*</span>
               </label>
-              <input
+              <select
                 id="bk-pol"
-                type="text"
-                value={portOfLoading}
-                onChange={(e) => setPortOfLoading(e.target.value)}
-                placeholder="Pelabuhan / bandara asal"
-              />
+                value={polCustomMode ? CUSTOM_OPTION : portOfLoading}
+                onChange={(e) => {
+                  if (e.target.value === CUSTOM_OPTION) {
+                    setPolCustomMode(true);
+                    setPortOfLoading("");
+                  } else {
+                    setPolCustomMode(false);
+                    setPortOfLoading(e.target.value);
+                  }
+                }}
+              >
+                <option value="">
+                  {moda === "SEA"
+                    ? "Pilih pelabuhan asal..."
+                    : "Pilih bandara asal..."}
+                </option>
+                {originOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+                <option value={CUSTOM_OPTION}>Lainnya (ketik manual)...</option>
+              </select>
+              {polCustomMode && (
+                <input
+                  type="text"
+                  value={portOfLoading}
+                  onChange={(e) => setPortOfLoading(e.target.value)}
+                  placeholder={
+                    moda === "SEA"
+                      ? "Ketik nama pelabuhan asal (mis. Panjang, Lampung)"
+                      : "Ketik nama bandara asal"
+                  }
+                  style={{ marginTop: "6px" }}
+                />
+              )}
             </div>
 
             <div className="f">
               <label htmlFor="bk-pod">
                 Port of discharge<span className="req">*</span>
               </label>
-              <input
+              <select
                 id="bk-pod"
-                type="text"
-                value={portOfDischarge}
-                onChange={(e) => setPortOfDischarge(e.target.value)}
-                placeholder={
-                  moda === "SEA" ? "Pelabuhan tujuan" : "Bandara tujuan"
-                }
-              />
+                value={podCustomMode ? CUSTOM_OPTION : portOfDischarge}
+                onChange={(e) => {
+                  if (e.target.value === CUSTOM_OPTION) {
+                    setPodCustomMode(true);
+                    setPortOfDischarge("");
+                  } else {
+                    setPodCustomMode(false);
+                    setPortOfDischarge(e.target.value);
+                  }
+                }}
+              >
+                <option value="">
+                  {moda === "SEA"
+                    ? "Pilih pelabuhan tujuan..."
+                    : "Pilih bandara tujuan..."}
+                </option>
+                {destinationOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+                <option value={CUSTOM_OPTION}>Lainnya (ketik manual)...</option>
+              </select>
+              {podCustomMode && (
+                <input
+                  type="text"
+                  value={portOfDischarge}
+                  onChange={(e) => setPortOfDischarge(e.target.value)}
+                  placeholder={
+                    moda === "SEA"
+                      ? "Ketik nama pelabuhan tujuan"
+                      : "Ketik nama bandara tujuan"
+                  }
+                  style={{ marginTop: "6px" }}
+                />
+              )}
             </div>
 
             <div className="f">
@@ -274,13 +435,36 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
                 <label htmlFor="bk-transit">Lokasi transit</label>
                 <span className="opt-tag">Opsional</span>
               </div>
-              <input
+              <select
                 id="bk-transit"
-                type="text"
-                value={transitLocation}
-                onChange={(e) => setTransitLocation(e.target.value)}
-                placeholder="Mis. Singapura (SGSIN)"
-              />
+                value={transitCustomMode ? CUSTOM_OPTION : transitLocation}
+                onChange={(e) => {
+                  if (e.target.value === CUSTOM_OPTION) {
+                    setTransitCustomMode(true);
+                    setTransitLocation("");
+                  } else {
+                    setTransitCustomMode(false);
+                    setTransitLocation(e.target.value);
+                  }
+                }}
+              >
+                <option value="">Tidak ada transit (Direct)</option>
+                {transitOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+                <option value={CUSTOM_OPTION}>Lainnya (ketik manual)...</option>
+              </select>
+              {transitCustomMode && (
+                <input
+                  type="text"
+                  value={transitLocation}
+                  onChange={(e) => setTransitLocation(e.target.value)}
+                  placeholder="Ketik pelabuhan / bandara transit"
+                  style={{ marginTop: "6px" }}
+                />
+              )}
             </div>
 
             <div className="f">

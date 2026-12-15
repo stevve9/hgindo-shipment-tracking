@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Customer } from "@/types/database";
 
@@ -11,18 +11,16 @@ interface CustomerManagerProps {
 export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
   const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
   const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(
-    initialCustomers[0]?.idCustomer ?? null
+  const [panelMode, setPanelMode] = useState<"closed" | "create" | "edit">(
+    "closed"
   );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  // State formulir (dipakai bersama untuk mode Tambah dan Ubah sesuai desain 04-master-data-customer.html)
-  const initialSelected = initialCustomers[0] ?? null;
-  const [nama, setNama] = useState(initialSelected?.nama ?? "");
-  const [email, setEmail] = useState(initialSelected?.email ?? "");
-  const [nomorTelepon, setNomorTelepon] = useState(
-    initialSelected?.nomorTelepon ?? ""
-  );
-  const [alamat, setAlamat] = useState(initialSelected?.alamat ?? "");
+  // State formulir (muncul hanya saat tombol Tambah customer atau baris customer ditekan)
+  const [nama, setNama] = useState("");
+  const [email, setEmail] = useState("");
+  const [nomorTelepon, setNomorTelepon] = useState("");
+  const [alamat, setAlamat] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -42,6 +40,7 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
   }, [customers, search]);
 
   function selectCustomer(c: Customer) {
+    setPanelMode("edit");
     setSelectedId(c.idCustomer);
     setNama(c.nama);
     setEmail(c.email);
@@ -53,6 +52,7 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
   }
 
   function startCreate() {
+    setPanelMode("create");
     setSelectedId(null);
     setNama("");
     setEmail("");
@@ -63,15 +63,19 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
     setConfirmDelete(false);
   }
 
+  function closePanel() {
+    setPanelMode("closed");
+    setSelectedId(null);
+    setNama("");
+    setEmail("");
+    setNomorTelepon("");
+    setAlamat("");
+    setError(null);
+    setConfirmDelete(false);
+  }
+
   function handleCancel() {
-    if (selectedId) {
-      const current = customers.find((c) => c.idCustomer === selectedId);
-      if (current) {
-        selectCustomer(current);
-        return;
-      }
-    }
-    startCreate();
+    closePanel();
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -147,11 +151,7 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
 
       const remaining = customers.filter((c) => c.idCustomer !== selectedId);
       setCustomers(remaining);
-      if (remaining[0]) {
-        selectCustomer(remaining[0]);
-      } else {
-        startCreate();
-      }
+      closePanel();
       setSuccess(`Customer ${selectedId} berhasil dihapus.`);
     } catch {
       setError("Terjadi gangguan koneksi saat menghapus data.");
@@ -170,12 +170,19 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
         </div>
         <div className="row">
           <button type="button" className="btn p" onClick={startCreate}>
-            Tambah customer
+            <Plus size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Tambah customer</span>
           </button>
         </div>
       </div>
 
-      <div className="split">
+      {panelMode === "closed" && success && (
+        <div className="alert s" style={{ marginBottom: "14px" }}>
+          {success}
+        </div>
+      )}
+
+      <div className={panelMode === "closed" ? undefined : "split"}>
         <div>
           <div
             className="row"
@@ -213,7 +220,8 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
                   </tr>
                 ) : (
                   filtered.map((c) => {
-                    const isSel = selectedId === c.idCustomer;
+                    const isSel =
+                      panelMode === "edit" && selectedId === c.idCustomer;
                     return (
                       <tr
                         key={c.idCustomer}
@@ -234,116 +242,141 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
             </table>
           </div>
           <p className="hint">
-            Klik baris untuk mengubah atau menghapus data customer.
+            Klik baris untuk mengubah atau menghapus data customer, atau tekan
+            &ldquo;Tambah customer&rdquo; untuk mendaftarkan customer baru.
           </p>
         </div>
 
-        <div className="pane">
-          <h2 style={{ marginTop: 0 }}>
-            {selectedId ? `Ubah customer · ${selectedId}` : "Tambah customer"}
-          </h2>
-
-          {error && <div className="alert">{error}</div>}
-          {success && <div className="alert s">{success}</div>}
-
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="f">
-              <label htmlFor="cust-nama">Nama</label>
-              <input
-                id="cust-nama"
-                type="text"
-                value={nama}
-                onChange={(e) => setNama(e.target.value)}
-                placeholder="Nama perusahaan atau perorangan"
-              />
-            </div>
-
-            <div className="f">
-              <label htmlFor="cust-email">Email</label>
-              <input
-                id="cust-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="ops@perusahaan.example"
-              />
-              <div className="hint">Format email divalidasi saat disimpan.</div>
-            </div>
-
-            <div className="f">
-              <label htmlFor="cust-telp">Nomor telepon</label>
-              <input
-                id="cust-telp"
-                type="text"
-                value={nomorTelepon}
-                onChange={(e) => setNomorTelepon(e.target.value)}
-                placeholder="021-xxxx-xxxx"
-              />
-            </div>
-
-            <div className="f">
-              <label htmlFor="cust-alamat">Alamat</label>
-              <textarea
-                id="cust-alamat"
-                value={alamat}
-                onChange={(e) => setAlamat(e.target.value)}
-                placeholder="Alamat lengkap customer"
-              />
-            </div>
-
-            <div className="row">
-              <button type="submit" className="btn p" disabled={saving}>
-                {saving
-                  ? "Menyimpan..."
-                  : selectedId
-                  ? "Simpan perubahan"
-                  : "Simpan"}
-              </button>
+        {panelMode !== "closed" && (
+          <div className="pane">
+            <div
+              className="row"
+              style={{
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "12px",
+              }}
+            >
+              <h2 style={{ margin: 0 }}>
+                {panelMode === "edit" && selectedId
+                  ? `Ubah customer · ${selectedId}`
+                  : "Tambah customer"}
+              </h2>
               <button
                 type="button"
-                className="btn"
-                onClick={handleCancel}
-                disabled={saving}
+                className="btn icon-btn sm"
+                onClick={closePanel}
+                title="Tutup formulir"
+                aria-label="Tutup formulir customer"
               >
-                Batal
+                <X size={14} strokeWidth={1.8} aria-hidden="true" />
               </button>
-              {selectedId && !confirmDelete && (
-                <button
-                  type="button"
-                  className="btn danger btn-right"
-                  onClick={() => setConfirmDelete(true)}
-                  disabled={saving}
-                >
-                  Hapus
-                </button>
-              )}
             </div>
 
-            {selectedId && confirmDelete && (
-              <div className="alert w" style={{ marginTop: "14px" }}>
-                Yakin ingin menghapus <b>{selectedId}</b>?
-                <div className="row" style={{ marginTop: "8px" }}>
-                  <button
-                    type="button"
-                    className="btn danger"
-                    onClick={handleDelete}
-                    disabled={saving}
-                  >
-                    Ya, hapus permanen
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => setConfirmDelete(false)}
-                    disabled={saving}
-                  >
-                    Batal
-                  </button>
+            {error && <div className="alert">{error}</div>}
+            {success && <div className="alert s">{success}</div>}
+
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="f">
+                <label htmlFor="cust-nama">Nama</label>
+                <input
+                  id="cust-nama"
+                  type="text"
+                  value={nama}
+                  onChange={(e) => setNama(e.target.value)}
+                  placeholder="Nama perusahaan atau perorangan"
+                />
+              </div>
+
+              <div className="f">
+                <label htmlFor="cust-email">Email</label>
+                <input
+                  id="cust-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="ops@perusahaan.example"
+                />
+                <div className="hint">
+                  Format email divalidasi saat disimpan.
                 </div>
               </div>
-            )}
-          </form>
-        </div>
+
+              <div className="f">
+                <label htmlFor="cust-telp">Nomor telepon</label>
+                <input
+                  id="cust-telp"
+                  type="text"
+                  value={nomorTelepon}
+                  onChange={(e) => setNomorTelepon(e.target.value)}
+                  placeholder="021-xxxx-xxxx"
+                />
+              </div>
+
+              <div className="f">
+                <label htmlFor="cust-alamat">Alamat</label>
+                <textarea
+                  id="cust-alamat"
+                  value={alamat}
+                  onChange={(e) => setAlamat(e.target.value)}
+                  placeholder="Alamat lengkap customer"
+                />
+              </div>
+
+              <div className="row">
+                <button type="submit" className="btn p" disabled={saving}>
+                  {saving
+                    ? "Menyimpan..."
+                    : panelMode === "edit"
+                    ? "Simpan perubahan"
+                    : "Simpan"}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={handleCancel}
+                  disabled={saving}
+                >
+                  Batal
+                </button>
+                {panelMode === "edit" && selectedId && !confirmDelete && (
+                  <button
+                    type="button"
+                    className="btn danger btn-right"
+                    onClick={() => setConfirmDelete(true)}
+                    disabled={saving}
+                  >
+                    Hapus
+                  </button>
+                )}
+              </div>
+
+              {panelMode === "edit" && selectedId && confirmDelete && (
+                <div className="alert w" style={{ marginTop: "14px" }}>
+                  Yakin ingin menghapus <b>{selectedId}</b>?
+                  <div className="row" style={{ marginTop: "8px" }}>
+                    <button
+                      type="button"
+                      className="btn danger"
+                      onClick={handleDelete}
+                      disabled={saving}
+                    >
+                      Ya, hapus permanen
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={saving}
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              )}
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );

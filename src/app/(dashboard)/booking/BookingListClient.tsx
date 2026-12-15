@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { CopyIdButton } from "@/components/CopyIdButton";
 import type { ShipmentListItem } from "@/lib/booking-repository";
 import { SHIPMENT_STATUS_OPTIONS } from "@/lib/constants";
 import { formatShortRoute, getShipmentStatusTagClass } from "@/lib/format";
@@ -51,7 +52,7 @@ export function BookingListClient({ items }: BookingListClientProps) {
         </div>
         <div className="row">
           <Link className="btn p" href="/booking/baru">
-            Buat booking
+            Add Shipment Booking
           </Link>
         </div>
       </div>
@@ -131,12 +132,15 @@ export function BookingListClient({ items }: BookingListClientProps) {
                 return (
                   <tr key={shipment.idShipment}>
                     <td>
-                      <Link
-                        className="mono"
-                        href={`/booking/${shipment.idShipment}`}
-                      >
-                        {shipment.idShipment}
-                      </Link>
+                      <span className="id-cell">
+                        <Link
+                          className="mono"
+                          href={`/booking/${shipment.idShipment}`}
+                        >
+                          {shipment.idShipment}
+                        </Link>
+                        <CopyIdButton value={shipment.idShipment} />
+                      </span>
                     </td>
                     <td>{customer?.nama ?? shipment.idCustomer}</td>
                     <td>{shipment.moda}</td>

@@ -25,6 +25,7 @@ const SUPABASE_BUCKET = "shipping-documents";
 
 export interface PublicTrackingData {
   shipment: Shipment;
+  customerName: string | null;
   statusLogs: TrackingStatusLog[];
   documents: ShippingDocument[];
   latestPrediction: AIPrediction | null;
@@ -62,8 +63,13 @@ async function fetchPublicTrackingByShipmentId(
           new Date(a.lastCalculated).getTime()
       )[0] ?? null;
 
+    const customer = db.Customer.find(
+      (c) => c.idCustomer === shipment.idCustomer
+    );
+
     return {
       shipment,
+      customerName: customer?.nama ?? null,
       statusLogs,
       documents,
       latestPrediction,
@@ -81,7 +87,12 @@ async function fetchPublicTrackingByShipmentId(
   if (!shipmentData) return null;
   const shipment = shipmentData as Shipment;
 
-  const [tRes, dRes, pRes] = await Promise.all([
+  const [cRes, tRes, dRes, pRes] = await Promise.all([
+    supabase
+      .from("Customer")
+      .select("nama")
+      .eq("idCustomer", shipment.idCustomer)
+      .maybeSingle(),
     supabase
       .from("TrackingStatusLog")
       .select("*")
@@ -103,6 +114,7 @@ async function fetchPublicTrackingByShipmentId(
 
   return {
     shipment,
+    customerName: (cRes.data as { nama?: string } | null)?.nama ?? null,
     statusLogs: (tRes.data ?? []) as TrackingStatusLog[],
     documents: (dRes.data ?? []) as ShippingDocument[],
     latestPrediction: (pRes.data as AIPrediction | null) ?? null,

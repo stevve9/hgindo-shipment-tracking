@@ -37,7 +37,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Booking",
     items: [
-      { href: "/booking/baru", label: "Buat Booking Baru" },
+      { href: "/booking/baru", label: "Add Shipment Booking" },
       { href: "/booking", label: "Daftar Booking" },
     ],
   },

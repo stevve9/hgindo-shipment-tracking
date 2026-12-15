@@ -3,6 +3,7 @@
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { CopyIdButton } from "@/components/CopyIdButton";
 import type { ShipmentDetailData } from "@/lib/booking-repository";
 import { DOCUMENT_TYPES, MAX_DOCUMENT_SIZE_BYTES } from "@/lib/constants";
 import {
@@ -249,7 +250,11 @@ export function BookingDetailClient({
       }
 
       const modeNote =
-        body.provider === "resend" ? "via Resend" : "(simulasi lokal)";
+        body.provider === "gmail"
+          ? "via Gmail"
+          : body.provider === "resend"
+          ? "via Resend"
+          : "(simulasi lokal)";
       setConfirmSuccess(
         `Email konfirmasi berhasil dikirim ke ${customer?.email} ${modeNote}. Status shipment: ${body.data?.shipment.statusTerakhir}.`
       );
@@ -275,7 +280,12 @@ export function BookingDetailClient({
     <div>
       <div className="top">
         <div>
-          <h1 className="mono">{shipment.idShipment}</h1>
+          <div className="row" style={{ gap: "10px", alignItems: "center" }}>
+            <h1 className="mono" style={{ margin: 0 }}>
+              {shipment.idShipment}
+            </h1>
+            <CopyIdButton value={shipment.idShipment} showText />
+          </div>
           <p className="sub">
             {customer?.nama ?? shipment.idCustomer} · dibuat{" "}
             {formatShortDate(shipment.tanggalBooking)} oleh{" "}
