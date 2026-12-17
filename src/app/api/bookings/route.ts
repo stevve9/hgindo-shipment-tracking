@@ -37,6 +37,7 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       idCustomer?: string;
+      idAgent?: string;
       nomorAWB?: string;
       nomorBL?: string;
       moda?: string;
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
     };
 
     const idCustomer = (body.idCustomer ?? "").trim();
+    const idAgent = (body.idAgent ?? "").trim();
     const moda = (body.moda ?? "").trim().toUpperCase();
     const portOfLoading = (body.portOfLoading ?? "").trim();
     const portOfDischarge = (body.portOfDischarge ?? "").trim();
@@ -60,6 +62,13 @@ export async function POST(request: Request) {
     if (!idCustomer) {
       return NextResponse.json(
         { error: "Customer wajib dipilih." },
+        { status: 400 }
+      );
+    }
+
+    if (!idAgent) {
+      return NextResponse.json(
+        { error: "Agen luar negeri wajib dipilih saat membuat booking." },
         { status: 400 }
       );
     }
@@ -89,6 +98,7 @@ export async function POST(request: Request) {
     const created = await createShipmentBooking({
       idCustomer,
       idAgentHGIndo: session.agent.idAgentHGIndo,
+      idAgent,
       nomorAWB,
       nomorBL,
       moda: moda as Moda,

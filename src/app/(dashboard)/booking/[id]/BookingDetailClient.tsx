@@ -463,12 +463,19 @@ export function BookingDetailClient({
             {confirmError && <div className="alert">{confirmError}</div>}
             {confirmSuccess && <div className="alert s">{confirmSuccess}</div>}
 
-            <div className="row" style={{ alignItems: "center", gap: "12px" }}>
+            <div className="row" style={{ alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
               <button
                 type="button"
                 className="btn p"
                 onClick={handleSendConfirmation}
                 disabled={sendingConfirm}
+                style={{
+                  padding: "12px 28px",
+                  fontSize: "15px",
+                  fontWeight: 600,
+                  minHeight: "46px",
+                  minWidth: "220px",
+                }}
               >
                 {sendingConfirm
                   ? "Menyimpan..."

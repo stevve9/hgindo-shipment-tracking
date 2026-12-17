@@ -275,6 +275,7 @@ export async function getShipmentDetail(
 export async function createShipmentBooking(input: {
   idCustomer: string;
   idAgentHGIndo: string;
+  idAgent: string;
   nomorAWB: string | null;
   nomorBL: string | null;
   moda: Moda;
@@ -294,7 +295,7 @@ export async function createShipmentBooking(input: {
       idShipment,
       idCustomer: input.idCustomer,
       idAgentHGIndo: input.idAgentHGIndo,
-      idAgent: null,
+      idAgent: input.idAgent,
       nomorAWB: input.nomorAWB,
       nomorBL: input.nomorBL,
       moda: input.moda,
@@ -345,7 +346,7 @@ export async function createShipmentBooking(input: {
     idShipment,
     idCustomer: input.idCustomer,
     idAgentHGIndo: input.idAgentHGIndo,
-    idAgent: null,
+    idAgent: input.idAgent,
     nomorAWB: input.nomorAWB,
     nomorBL: input.nomorBL,
     moda: input.moda,

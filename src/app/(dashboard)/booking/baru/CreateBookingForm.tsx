@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Customer, Moda, Shipment } from "@/types/database";
+import type { Customer, Moda, OverseasAgent, Shipment } from "@/types/database";
 
 interface CreateBookingFormProps {
   customers: Customer[];
+  overseasAgents: OverseasAgent[];
 }
 
 const DEFAULT_SEA_POL = "Tanjung Priok, Jakarta (IDJKT)";
@@ -117,12 +118,16 @@ const AIR_TRANSIT_PORTS = [
   "Incheon, Seoul (ICN)",
 ];
 
-export function CreateBookingForm({ customers }: CreateBookingFormProps) {
+export function CreateBookingForm({
+  customers,
+  overseasAgents,
+}: CreateBookingFormProps) {
   const router = useRouter();
 
   const [idCustomer, setIdCustomer] = useState(
     customers[0]?.idCustomer ?? ""
   );
+  const [idAgent, setIdAgent] = useState("");
   const [moda, setModa] = useState<Moda>("SEA");
   const [nomorAWB, setNomorAWB] = useState("");
   const [nomorBL, setNomorBL] = useState("");
@@ -176,6 +181,12 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
   // Pemeriksaan kelengkapan real-time sesuai panel kanan 07-booking-buat-baru.html
   const checks = [
     { label: "Customer dipilih", ok: Boolean(idCustomer.trim()) },
+    {
+      label: idAgent.trim()
+        ? "Agen luar negeri dipilih"
+        : "Agen luar negeri belum dipilih",
+      ok: Boolean(idAgent.trim()),
+    },
     { label: "Moda terisi", ok: moda === "AIR" || moda === "SEA" },
     {
       label: carrierName.trim() ? "Carrier terisi" : "Carrier belum diisi",
@@ -224,6 +235,7 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idCustomer,
+          idAgent,
           moda,
           nomorAWB: moda === "AIR" ? nomorAWB.trim() || undefined : undefined,
           nomorBL: moda === "SEA" ? nomorBL.trim() || undefined : undefined,
@@ -271,25 +283,46 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
         <form onSubmit={handleSubmit} noValidate>
           {error && <div className="alert">{error}</div>}
 
-          <div className="f">
-            <label htmlFor="bk-customer">
-              Customer<span className="req">*</span>
-            </label>
-            <select
-              id="bk-customer"
-              value={idCustomer}
-              onChange={(e) => setIdCustomer(e.target.value)}
-            >
-              {customers.length === 0 ? (
-                <option value="">Belum ada customer</option>
-              ) : (
-                customers.map((c) => (
-                  <option key={c.idCustomer} value={c.idCustomer}>
-                    {c.nama} ({c.idCustomer})
+          <div className="g2">
+            <div className="f">
+              <label htmlFor="bk-customer">
+                Customer<span className="req">*</span>
+              </label>
+              <select
+                id="bk-customer"
+                value={idCustomer}
+                onChange={(e) => setIdCustomer(e.target.value)}
+              >
+                {customers.length === 0 ? (
+                  <option value="">Belum ada customer</option>
+                ) : (
+                  customers.map((c) => (
+                    <option key={c.idCustomer} value={c.idCustomer}>
+                      {c.nama} ({c.idCustomer})
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+
+            <div className="f">
+              <label htmlFor="bk-agent">
+                Agen Luar Negeri<span className="req">*</span>
+              </label>
+              <select
+                id="bk-agent"
+                value={idAgent}
+                onChange={(e) => setIdAgent(e.target.value)}
+                required
+              >
+                <option value="">-- Pilih agen luar negeri --</option>
+                {overseasAgents.map((a) => (
+                  <option key={a.idAgent} value={a.idAgent}>
+                    {a.nameAgent} · {a.namaPerusahaan} ({a.negara})
                   </option>
-                ))
-              )}
-            </select>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="g2">
@@ -543,11 +576,21 @@ export function CreateBookingForm({ customers }: CreateBookingFormProps) {
             </div>
           </div>
 
-          <div className="row">
-            <button type="submit" className="btn p" disabled={saving}>
-              {saving ? "Menyimpan..." : "Simpan booking"}
+          <div className="row" style={{ gap: "10px", alignItems: "center" }}>
+            <button
+              type="submit"
+              className="btn p"
+              disabled={saving}
+              style={{
+                padding: "12px 26px",
+                fontSize: "15px",
+                fontWeight: 600,
+                minHeight: "44px",
+              }}
+            >
+              {saving ? "Menyimpan..." : "Simpan Booking"}
             </button>
-            <Link className="btn" href="/booking">
+            <Link className="btn" href="/booking" style={{ minHeight: "44px", display: "inline-flex", alignItems: "center" }}>
               Batal
             </Link>
           </div>
