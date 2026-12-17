@@ -131,8 +131,6 @@ export function BookingListClient({
               filtered.map((item) => {
                 const { shipment, customer, overseasAgent } = item;
                 const docCount = docCounts[shipment.idShipment] ?? 0;
-                const needsConfirm =
-                  shipment.statusTerakhir === "Booking Dibuat";
                 return (
                   <tr key={shipment.idShipment}>
                     <td>
@@ -217,12 +215,10 @@ export function BookingListClient({
                           <UserCheck size={15} strokeWidth={1.8} aria-hidden="true" />
                         </Link>
                         <Link
-                          className={needsConfirm ? "btn p sm-btn" : "btn sm-btn"}
-                          href={`/booking/${shipment.idShipment}${
-                            needsConfirm ? "#konfirmasi" : ""
-                          }`}
+                          className="btn sm-btn"
+                          href={`/booking/${shipment.idShipment}`}
                         >
-                          {needsConfirm ? "Konfirmasi" : "Detail"}
+                          Detail
                         </Link>
                       </div>
                     </td>

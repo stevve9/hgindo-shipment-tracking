@@ -272,8 +272,8 @@ export function CreateBookingForm({
         <div>
           <h1>Add Shipment Booking</h1>
           <p className="sub">
-            Isi data rute dan moda. Status awal otomatis &ldquo;Booking
-            Dibuat&rdquo;.
+            Isi data rute, moda, dan agen luar negeri. Booking baru otomatis
+            terkonfirmasi dan mengirimkan email konfirmasi ke customer.
           </p>
         </div>
         <div className="row" />
