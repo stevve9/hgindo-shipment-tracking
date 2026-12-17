@@ -1,3 +1,4 @@
+import { promises as dns } from "node:dns";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { isValidEmail } from "@/lib/constants";
@@ -243,28 +244,127 @@ export function buildCorporateEmailHtml(params: {
 </html>`;
 }
 
+const RESERVED_INVALID_DOMAINS = new Set([
+  "example.com",
+  "example.org",
+  "example.net",
+  "localhost",
+  "invalid",
+  "test",
+]);
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("DNS_TIMEOUT")), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+/**
+ * Memverifikasi email penerima sebelum dikirim:
+ * 1. Tidak kosong dan sesuai format email standar.
+ * 2. Bukan domain dummy/reserved (.invalid, .test, example.com, dll.).
+ * 3. Domain memiliki DNS MX record aktif (atau A/AAAA fallback sesuai RFC 5321).
+ */
+async function verifyRecipientEmail(
+  recipient: string
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (!recipient) {
+    return { ok: false, reason: "Alamat email penerima tidak tersedia." };
+  }
+
+  if (!isValidEmail(recipient)) {
+    return { ok: false, reason: "Format alamat email penerima tidak valid." };
+  }
+
+  const domain = recipient.split("@")[1]?.toLowerCase() ?? "";
+  if (
+    !domain ||
+    RESERVED_INVALID_DOMAINS.has(domain) ||
+    domain.endsWith(".invalid") ||
+    domain.endsWith(".test") ||
+    domain.endsWith(".example") ||
+    domain.endsWith(".localhost")
+  ) {
+    return {
+      ok: false,
+      reason: `Domain email "${domain || recipient}" tidak valid atau tidak terdaftar.`,
+    };
+  }
+
+  try {
+    const mxRecords = await withTimeout(dns.resolveMx(domain), 4000);
+    const validMx = mxRecords.filter(
+      (r) => r.exchange && r.exchange.trim() !== "" && r.exchange.trim() !== "."
+    );
+    if (validMx.length > 0) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      reason: `Domain email "${domain}" tidak memiliki server penerima email (MX record tidak ditemukan).`,
+    };
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    // Jika domain tidak punya MX, cek fallback A/AAAA record (RFC 5321)
+    if (code === "ENODATA") {
+      try {
+        const aRecords = await withTimeout(dns.resolve4(domain), 3000);
+        if (aRecords.length > 0) return { ok: true };
+      } catch {
+        // Lanjut dianggap gagal jika A record juga tidak ada
+      }
+      return {
+        ok: false,
+        reason: `Domain email "${domain}" tidak memiliki server penerima email (MX/A record tidak ditemukan).`,
+      };
+    }
+
+    if (code === "ENOTFOUND" || code === "NXDOMAIN") {
+      return {
+        ok: false,
+        reason: `Domain email "${domain}" tidak ditemukan / tidak terdaftar.`,
+      };
+    }
+
+    // Jika DNS timeout / gangguan jaringan sementara (mis. environment offline),
+    // biarkan provider email menangani agar tidak memblokir pengiriman sah.
+    return { ok: true };
+  }
+}
+
 /**
  * Mengirim email melalui:
  * 1. Gmail SMTP (nodemailer) jika GMAIL_USER & GMAIL_APP_PASSWORD terisi (bisa kirim ke semua email gratis).
  * 2. Resend jika RESEND_API_KEY terisi.
- * 3. Simulasi lokal bila keduanya belum diisi (domain ".invalid" disimulasikan gagal).
+ * 3. Simulasi lokal bila keduanya belum diisi.
  */
 export async function dispatchEmail(params: {
   to: string;
   subject: string;
   body: string;
 }): Promise<SendEmailResult> {
-  const recipient = params.to.trim();
+  const recipient = (params.to ?? "").trim();
   const activeProvider: SendEmailResult["provider"] = isGmailSmtpConfigured()
     ? "gmail"
     : isResendConfigured()
       ? "resend"
       : "simulation";
 
-  if (!isValidEmail(recipient)) {
+  const verification = await verifyRecipientEmail(recipient);
+  if (!verification.ok) {
     return {
       delivered: false,
-      errorMessage: "Alamat email penerima tidak valid.",
+      errorMessage: verification.reason,
       provider: activeProvider,
     };
   }
@@ -290,7 +390,7 @@ export async function dispatchEmail(params: {
         },
       });
 
-      await transporter.sendMail({
+      const info = await transporter.sendMail({
         from: `${senderName} <${gmailUser}>`,
         replyTo: gmailUser,
         to: recipient,
@@ -298,6 +398,14 @@ export async function dispatchEmail(params: {
         text: params.body,
         html,
       });
+
+      if (Array.isArray(info.rejected) && info.rejected.length > 0) {
+        return {
+          delivered: false,
+          errorMessage: `Alamat email ${recipient} ditolak oleh server SMTP tujuan.`,
+          provider: "gmail",
+        };
+      }
 
       return {
         delivered: true,
