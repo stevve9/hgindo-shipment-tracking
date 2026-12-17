@@ -8,12 +8,10 @@ import type { ShipmentDetailData } from "@/lib/booking-repository";
 import { DOCUMENT_TYPES, MAX_DOCUMENT_SIZE_BYTES } from "@/lib/constants";
 import {
   formatShortDate,
-  formatShortDateTime,
   getRiskTagClass,
   getShipmentStatusTagClass,
 } from "@/lib/format";
 import type {
-  EmailLog,
   OverseasAgent,
   Shipment,
   ShippingDocument,
@@ -30,7 +28,6 @@ interface BookingDetailClientProps {
 export function BookingDetailClient({
   initialDetail,
   overseasAgents,
-  initialConfirmationPreview,
   trackingUrl,
   justCreated,
 }: BookingDetailClientProps) {
@@ -40,9 +37,6 @@ export function BookingDetailClient({
   );
   const [assignedAgent, setAssignedAgent] = useState<OverseasAgent | null>(
     initialDetail.overseasAgent
-  );
-  const [emailLogs, setEmailLogs] = useState<EmailLog[]>(
-    initialDetail.emailLogs
   );
 
   // UC-04: Upload dokumen
@@ -233,13 +227,10 @@ export function BookingDetailClient({
       const body = (await res.json()) as {
         ok?: boolean;
         provider?: string;
-        data?: { emailLog: EmailLog; shipment: Shipment };
+        data?: { shipment: Shipment };
         error?: string;
       };
 
-      if (body.data?.emailLog) {
-        setEmailLogs((prev) => [body.data!.emailLog, ...prev]);
-      }
       if (body.data?.shipment) {
         setShipment(body.data.shipment);
       }
@@ -268,13 +259,6 @@ export function BookingDetailClient({
   const routeText = shipment.transitLocation
     ? `${shipment.portOfLoading} → ${shipment.portOfDischarge}, transit ${shipment.transitLocation}`
     : `${shipment.portOfLoading} → ${shipment.portOfDischarge}`;
-
-  const confirmSubject =
-    initialConfirmationPreview?.subject ??
-    `[HGINDO] Konfirmasi Booking ${shipment.idShipment}`;
-  const confirmBody =
-    initialConfirmationPreview?.body ??
-    `Yth. ${customer?.nama ?? "Customer"},\nBooking Anda telah kami konfirmasi.`;
 
   return (
     <div>
@@ -468,66 +452,38 @@ export function BookingDetailClient({
             </div>
           </form>
 
-          <h2 id="konfirmasi">Konfirmasi booking</h2>
-          {confirmError && <div className="alert">{confirmError}</div>}
-          {confirmSuccess && <div className="alert s">{confirmSuccess}</div>}
+          <div
+            id="konfirmasi"
+            style={{
+              marginTop: "24px",
+              paddingTop: "18px",
+              borderTop: "1px solid var(--bd)",
+            }}
+          >
+            {confirmError && <div className="alert">{confirmError}</div>}
+            {confirmSuccess && <div className="alert s">{confirmSuccess}</div>}
 
-          <div className="mail-card">
-            <div className="mail-head">
-              <span className="mail-head-label">Kepada</span>
-              <span>{customer?.email ?? "—"}</span>
-              <span className="mail-head-label">Subjek</span>
-              <b>{confirmSubject}</b>
-            </div>
-            <div className="mail-body">{confirmBody}</div>
-          </div>
-
-          <div className="row" style={{ marginTop: "12px" }}>
-            <button
-              type="button"
-              className="btn p"
-              onClick={handleSendConfirmation}
-              disabled={sendingConfirm}
-            >
-              {sendingConfirm
-                ? "Mengirim..."
-                : shipment.statusTerakhir === "Booking Dibuat"
-                ? "Kirim email konfirmasi"
-                : "Kirim ulang konfirmasi"}
-            </button>
-            {shipment.statusTerakhir !== "Booking Dibuat" && (
+            <div className="row" style={{ alignItems: "center", gap: "12px" }}>
+              <button
+                type="button"
+                className="btn p"
+                onClick={handleSendConfirmation}
+                disabled={sendingConfirm}
+              >
+                {sendingConfirm
+                  ? "Menyimpan..."
+                  : shipment.statusTerakhir === "Booking Dibuat"
+                  ? "Simpan & Konfirmasi Booking"
+                  : "Simpan Booking"}
+              </button>
               <span className="hint" style={{ margin: 0 }}>
-                Status saat ini sudah <b>{shipment.statusTerakhir}</b>.
+                Status: <b>{shipment.statusTerakhir}</b> ·{" "}
+                <Link href="/email/logs" style={{ textDecoration: "underline" }}>
+                  Lihat riwayat email
+                </Link>
               </span>
-            )}
+            </div>
           </div>
-
-          {emailLogs.length > 0 && (
-            <>
-              <h2>Riwayat email shipment ini</h2>
-              <ul className="tl">
-                {emailLogs.slice(0, 4).map((log) => (
-                  <li
-                    key={log.idEmailLog}
-                    className={log.deliveryStatus === "Terkirim" ? "d" : "e"}
-                  >
-                    <b
-                      className={
-                        log.deliveryStatus === "Terkirim" ? "ok" : "er"
-                      }
-                    >
-                      {log.deliveryStatus}
-                    </b>
-                    <small>
-                      {log.recipientEmail} ·{" "}
-                      {formatShortDateTime(log.sentTimestamp)}
-                      {log.errorMessage ? ` · ${log.errorMessage}` : ""}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </div>
 
         <div className="pane">
