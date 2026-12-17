@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Search, X } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Customer } from "@/types/database";
 
@@ -15,8 +15,13 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
     "closed"
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [checkedIds, setCheckedIds] = useState<string[]>([]);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [pendingRowDeleteId, setPendingRowDeleteId] = useState<string | null>(
+    null
+  );
 
-  // State formulir (muncul hanya saat tombol Tambah customer atau baris customer ditekan)
+  // State formulir (muncul hanya saat tombol Tambah customer atau Edit ditekan)
   const [nama, setNama] = useState("");
   const [email, setEmail] = useState("");
   const [nomorTelepon, setNomorTelepon] = useState("");
@@ -39,6 +44,39 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
     );
   }, [customers, search]);
 
+  const visibleIds = useMemo(
+    () => filtered.map((c) => c.idCustomer),
+    [filtered]
+  );
+
+  const allVisibleChecked =
+    visibleIds.length > 0 &&
+    visibleIds.every((id) => checkedIds.includes(id));
+
+  const activeCheckedIds = useMemo(
+    () =>
+      checkedIds.filter((id) => customers.some((c) => c.idCustomer === id)),
+    [checkedIds, customers]
+  );
+
+  function toggleSelectAll() {
+    setConfirmBulkDelete(false);
+    if (allVisibleChecked) {
+      setCheckedIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    } else {
+      setCheckedIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  }
+
+  function toggleCheck(idCustomer: string) {
+    setConfirmBulkDelete(false);
+    setCheckedIds((prev) =>
+      prev.includes(idCustomer)
+        ? prev.filter((id) => id !== idCustomer)
+        : [...prev, idCustomer]
+    );
+  }
+
   function selectCustomer(c: Customer) {
     setPanelMode("edit");
     setSelectedId(c.idCustomer);
@@ -49,6 +87,8 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
     setError(null);
     setSuccess(null);
     setConfirmDelete(false);
+    setPendingRowDeleteId(null);
+    setConfirmBulkDelete(false);
   }
 
   function startCreate() {
@@ -61,6 +101,8 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
     setError(null);
     setSuccess(null);
     setConfirmDelete(false);
+    setPendingRowDeleteId(null);
+    setConfirmBulkDelete(false);
   }
 
   function closePanel() {
@@ -72,10 +114,6 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
     setAlamat("");
     setError(null);
     setConfirmDelete(false);
-  }
-
-  function handleCancel() {
-    closePanel();
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -120,7 +158,7 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
         setSuccess(`Perubahan untuk ${saved.idCustomer} berhasil disimpan.`);
       } else {
         setCustomers((prev) => [...prev, saved]);
-        selectCustomer(saved);
+        closePanel();
         setSuccess(`Customer baru ${saved.idCustomer} berhasil ditambahkan.`);
       }
     } catch {
@@ -130,15 +168,14 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
     }
   }
 
-  async function handleDelete() {
-    if (!selectedId) return;
+  async function deleteCustomerById(idToDelete: string) {
     setError(null);
     setSuccess(null);
     setSaving(true);
 
     try {
       const res = await fetch(
-        `/api/master/customers/${encodeURIComponent(selectedId)}`,
+        `/api/master/customers/${encodeURIComponent(idToDelete)}`,
         { method: "DELETE" }
       );
       const body = (await res.json()) as { ok?: boolean; error?: string };
@@ -146,18 +183,65 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
       if (!res.ok) {
         setError(body.error || "Gagal menghapus data customer.");
         setConfirmDelete(false);
+        setPendingRowDeleteId(null);
         return;
       }
 
-      const remaining = customers.filter((c) => c.idCustomer !== selectedId);
-      setCustomers(remaining);
-      closePanel();
-      setSuccess(`Customer ${selectedId} berhasil dihapus.`);
+      setCustomers((prev) => prev.filter((c) => c.idCustomer !== idToDelete));
+      setCheckedIds((prev) => prev.filter((id) => id !== idToDelete));
+      if (selectedId === idToDelete) closePanel();
+      setPendingRowDeleteId(null);
+      setSuccess(`Customer ${idToDelete} berhasil dihapus.`);
     } catch {
       setError("Terjadi gangguan koneksi saat menghapus data.");
     } finally {
       setSaving(false);
       setConfirmDelete(false);
+    }
+  }
+
+  async function handleBulkDelete() {
+    if (activeCheckedIds.length === 0) return;
+    setError(null);
+    setSuccess(null);
+    setSaving(true);
+
+    const deletedIds: string[] = [];
+    const failedMsgs: string[] = [];
+
+    try {
+      for (const id of activeCheckedIds) {
+        const res = await fetch(
+          `/api/master/customers/${encodeURIComponent(id)}`,
+          { method: "DELETE" }
+        );
+        const body = (await res.json()) as { ok?: boolean; error?: string };
+        if (res.ok) {
+          deletedIds.push(id);
+        } else {
+          failedMsgs.push(`${id}: ${body.error || "gagal dihapus"}`);
+        }
+      }
+
+      if (deletedIds.length > 0) {
+        setCustomers((prev) =>
+          prev.filter((c) => !deletedIds.includes(c.idCustomer))
+        );
+        setCheckedIds((prev) => prev.filter((id) => !deletedIds.includes(id)));
+        if (selectedId && deletedIds.includes(selectedId)) {
+          closePanel();
+        }
+        setSuccess(`${deletedIds.length} data customer berhasil dihapus.`);
+      }
+
+      if (failedMsgs.length > 0) {
+        setError(`Sebagian gagal dihapus — ${failedMsgs.join("; ")}`);
+      }
+    } catch {
+      setError("Terjadi gangguan koneksi saat menghapus data terpilih.");
+    } finally {
+      setSaving(false);
+      setConfirmBulkDelete(false);
     }
   }
 
@@ -169,16 +253,86 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
           <p className="sub">Kontak penerima notifikasi dan pemilik shipment.</p>
         </div>
         <div className="row">
-          <button type="button" className="btn p" onClick={startCreate}>
-            <Plus size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Tambah customer</span>
-          </button>
+          {activeCheckedIds.length > 0 && (
+            <button
+              type="button"
+              className="btn danger"
+              disabled={saving}
+              onClick={() => {
+                setConfirmBulkDelete(true);
+                setPendingRowDeleteId(null);
+              }}
+            >
+              <Trash2 size={14} strokeWidth={1.9} aria-hidden="true" />
+              <span>Hapus terpilih ({activeCheckedIds.length})</span>
+            </button>
+          )}
+          {panelMode === "closed" && (
+            <button type="button" className="btn p" onClick={startCreate}>
+              <Plus size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Tambah customer</span>
+            </button>
+          )}
         </div>
       </div>
 
+      {panelMode === "closed" && error && (
+        <div className="alert" style={{ marginBottom: "14px" }}>
+          {error}
+        </div>
+      )}
       {panelMode === "closed" && success && (
         <div className="alert s" style={{ marginBottom: "14px" }}>
           {success}
+        </div>
+      )}
+
+      {confirmBulkDelete && activeCheckedIds.length > 0 && (
+        <div className="alert w" style={{ marginBottom: "14px" }}>
+          Yakin ingin menghapus permanen{" "}
+          <b>{activeCheckedIds.length} customer</b> terpilih?
+          <div className="row" style={{ marginTop: "8px" }}>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={handleBulkDelete}
+              disabled={saving}
+            >
+              {saving ? "Menghapus..." : "Ya, hapus semua terpilih"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setConfirmBulkDelete(false)}
+              disabled={saving}
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
+
+      {pendingRowDeleteId && (
+        <div className="alert w" style={{ marginBottom: "14px" }}>
+          Yakin ingin menghapus permanen customer <b>{pendingRowDeleteId}</b>?
+          <div className="row" style={{ marginTop: "8px" }}>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => deleteCustomerById(pendingRowDeleteId)}
+              disabled={saving}
+            >
+              {saving ? "Menghapus..." : "Ya, hapus permanen"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setPendingRowDeleteId(null)}
+              disabled={saving}
+            >
+              Batal
+            </button>
+          </div>
         </div>
       )}
 
@@ -198,6 +352,9 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
             </div>
             <span className="mu" style={{ fontSize: "12.5px" }}>
               {filtered.length} customer
+              {activeCheckedIds.length > 0
+                ? ` · ${activeCheckedIds.length} dipilih`
+                : ""}
             </span>
           </div>
 
@@ -205,16 +362,27 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
             <table>
               <thead>
                 <tr>
+                  <th style={{ width: "36px" }}>
+                    <input
+                      type="checkbox"
+                      checked={allVisibleChecked}
+                      onChange={toggleSelectAll}
+                      style={{ width: "auto" }}
+                      aria-label="Pilih semua customer"
+                      title="Pilih semua customer"
+                    />
+                  </th>
                   <th>ID</th>
                   <th>Nama</th>
                   <th>Email</th>
                   <th>Telepon</th>
+                  <th style={{ textAlign: "right", width: "92px" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="mu">
+                    <td colSpan={6} className="mu">
                       Tidak ada data customer yang cocok.
                     </td>
                   </tr>
@@ -222,18 +390,74 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
                   filtered.map((c) => {
                     const isSel =
                       panelMode === "edit" && selectedId === c.idCustomer;
+                    const isChecked = checkedIds.includes(c.idCustomer);
                     return (
                       <tr
                         key={c.idCustomer}
                         className={`clickable${isSel ? " sel" : ""}`}
                         onClick={() => selectCustomer(c)}
                       >
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleCheck(c.idCustomer)}
+                            style={{ width: "auto" }}
+                            aria-label={`Pilih ${c.idCustomer}`}
+                          />
+                        </td>
                         <td>
                           <span className="mono">{c.idCustomer}</span>
                         </td>
                         <td>{isSel ? <b>{c.nama}</b> : c.nama}</td>
                         <td>{c.email}</td>
                         <td>{c.nomorTelepon}</td>
+                        <td
+                          style={{ textAlign: "right" }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div
+                            className="row"
+                            style={{
+                              justifyContent: "flex-end",
+                              gap: "4px",
+                              flexWrap: "nowrap",
+                            }}
+                          >
+                            <button
+                              type="button"
+                              className="btn icon-btn sm"
+                              onClick={() => selectCustomer(c)}
+                              title={`Edit ${c.nama}`}
+                              aria-label={`Edit ${c.idCustomer}`}
+                            >
+                              <Pencil
+                                size={13}
+                                strokeWidth={1.8}
+                                aria-hidden="true"
+                              />
+                            </button>
+                            <button
+                              type="button"
+                              className="btn icon-btn sm danger"
+                              onClick={() => {
+                                setPendingRowDeleteId(c.idCustomer);
+                                setConfirmBulkDelete(false);
+                                setError(null);
+                                setSuccess(null);
+                              }}
+                              title={`Hapus ${c.nama}`}
+                              aria-label={`Hapus ${c.idCustomer}`}
+                              disabled={saving}
+                            >
+                              <Trash2
+                                size={13}
+                                strokeWidth={1.8}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     );
                   })
@@ -242,8 +466,8 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
             </table>
           </div>
           <p className="hint">
-            Klik baris untuk mengubah atau menghapus data customer, atau tekan
-            &ldquo;Tambah customer&rdquo; untuk mendaftarkan customer baru.
+            Centang baris untuk hapus massal, atau gunakan tombol Edit / Hapus
+            pada kolom Aksi.
           </p>
         </div>
 
@@ -334,7 +558,7 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
                 <button
                   type="button"
                   className="btn"
-                  onClick={handleCancel}
+                  onClick={closePanel}
                   disabled={saving}
                 >
                   Batal
@@ -358,7 +582,7 @@ export function CustomerManager({ initialCustomers }: CustomerManagerProps) {
                     <button
                       type="button"
                       className="btn danger"
-                      onClick={handleDelete}
+                      onClick={() => deleteCustomerById(selectedId)}
                       disabled={saving}
                     >
                       Ya, hapus permanen

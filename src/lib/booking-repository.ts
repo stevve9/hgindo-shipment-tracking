@@ -766,3 +766,22 @@ export async function recordEmailLogAndMaybeUpdateStatus(input: {
 
   return { emailLog, shipment };
 }
+
+export async function listAllShippingDocuments(): Promise<ShippingDocument[]> {
+  if (!isSupabaseConfigured()) {
+    return [...readDemoDb().ShippingDocument].sort(
+      (a, b) =>
+        new Date(b.tanggalUpload).getTime() -
+        new Date(a.tanggalUpload).getTime()
+    );
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("ShippingDocument")
+    .select("*")
+    .order("tanggalUpload", { ascending: false });
+
+  if (error) throw new Error(error.message);
+  return (data ?? []) as ShippingDocument[];
+}

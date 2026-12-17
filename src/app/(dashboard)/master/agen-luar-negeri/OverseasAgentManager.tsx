@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Search, X } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { OverseasAgent } from "@/types/database";
 
@@ -17,6 +17,11 @@ export function OverseasAgentManager({
     "closed"
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [checkedIds, setCheckedIds] = useState<string[]>([]);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [pendingRowDeleteId, setPendingRowDeleteId] = useState<string | null>(
+    null
+  );
 
   const [nameAgent, setNameAgent] = useState("");
   const [namaPerusahaan, setNamaPerusahaan] = useState("");
@@ -41,6 +46,35 @@ export function OverseasAgentManager({
     );
   }, [agents, search]);
 
+  const visibleIds = useMemo(() => filtered.map((a) => a.idAgent), [filtered]);
+
+  const allVisibleChecked =
+    visibleIds.length > 0 &&
+    visibleIds.every((id) => checkedIds.includes(id));
+
+  const activeCheckedIds = useMemo(
+    () => checkedIds.filter((id) => agents.some((a) => a.idAgent === id)),
+    [checkedIds, agents]
+  );
+
+  function toggleSelectAll() {
+    setConfirmBulkDelete(false);
+    if (allVisibleChecked) {
+      setCheckedIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    } else {
+      setCheckedIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  }
+
+  function toggleCheck(idAgent: string) {
+    setConfirmBulkDelete(false);
+    setCheckedIds((prev) =>
+      prev.includes(idAgent)
+        ? prev.filter((id) => id !== idAgent)
+        : [...prev, idAgent]
+    );
+  }
+
   function selectAgent(a: OverseasAgent) {
     setPanelMode("edit");
     setSelectedId(a.idAgent);
@@ -51,6 +85,8 @@ export function OverseasAgentManager({
     setError(null);
     setSuccess(null);
     setConfirmDelete(false);
+    setPendingRowDeleteId(null);
+    setConfirmBulkDelete(false);
   }
 
   function startCreate() {
@@ -63,6 +99,8 @@ export function OverseasAgentManager({
     setError(null);
     setSuccess(null);
     setConfirmDelete(false);
+    setPendingRowDeleteId(null);
+    setConfirmBulkDelete(false);
   }
 
   function closePanel() {
@@ -74,10 +112,6 @@ export function OverseasAgentManager({
     setEmail("");
     setError(null);
     setConfirmDelete(false);
-  }
-
-  function handleCancel() {
-    closePanel();
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -125,7 +159,7 @@ export function OverseasAgentManager({
         setSuccess(`Perubahan untuk ${saved.idAgent} berhasil disimpan.`);
       } else {
         setAgents((prev) => [...prev, saved]);
-        selectAgent(saved);
+        closePanel();
         setSuccess(
           `Agen luar negeri baru ${saved.idAgent} berhasil ditambahkan.`
         );
@@ -137,15 +171,14 @@ export function OverseasAgentManager({
     }
   }
 
-  async function handleDelete() {
-    if (!selectedId) return;
+  async function deleteAgentById(idToDelete: string) {
     setError(null);
     setSuccess(null);
     setSaving(true);
 
     try {
       const res = await fetch(
-        `/api/master/overseas-agents/${encodeURIComponent(selectedId)}`,
+        `/api/master/overseas-agents/${encodeURIComponent(idToDelete)}`,
         { method: "DELETE" }
       );
       const body = (await res.json()) as { ok?: boolean; error?: string };
@@ -153,18 +186,63 @@ export function OverseasAgentManager({
       if (!res.ok) {
         setError(body.error || "Gagal menghapus data agen luar negeri.");
         setConfirmDelete(false);
+        setPendingRowDeleteId(null);
         return;
       }
 
-      const remaining = agents.filter((a) => a.idAgent !== selectedId);
-      setAgents(remaining);
-      closePanel();
-      setSuccess(`Agen luar negeri ${selectedId} berhasil dihapus.`);
+      setAgents((prev) => prev.filter((a) => a.idAgent !== idToDelete));
+      setCheckedIds((prev) => prev.filter((id) => id !== idToDelete));
+      if (selectedId === idToDelete) closePanel();
+      setPendingRowDeleteId(null);
+      setSuccess(`Agen luar negeri ${idToDelete} berhasil dihapus.`);
     } catch {
       setError("Terjadi gangguan koneksi saat menghapus data.");
     } finally {
       setSaving(false);
       setConfirmDelete(false);
+    }
+  }
+
+  async function handleBulkDelete() {
+    if (activeCheckedIds.length === 0) return;
+    setError(null);
+    setSuccess(null);
+    setSaving(true);
+
+    const deletedIds: string[] = [];
+    const failedMsgs: string[] = [];
+
+    try {
+      for (const id of activeCheckedIds) {
+        const res = await fetch(
+          `/api/master/overseas-agents/${encodeURIComponent(id)}`,
+          { method: "DELETE" }
+        );
+        const body = (await res.json()) as { ok?: boolean; error?: string };
+        if (res.ok) {
+          deletedIds.push(id);
+        } else {
+          failedMsgs.push(`${id}: ${body.error || "gagal dihapus"}`);
+        }
+      }
+
+      if (deletedIds.length > 0) {
+        setAgents((prev) =>
+          prev.filter((a) => !deletedIds.includes(a.idAgent))
+        );
+        setCheckedIds((prev) => prev.filter((id) => !deletedIds.includes(id)));
+        if (selectedId && deletedIds.includes(selectedId)) closePanel();
+        setSuccess(`${deletedIds.length} agen luar negeri berhasil dihapus.`);
+      }
+
+      if (failedMsgs.length > 0) {
+        setError(`Sebagian gagal dihapus — ${failedMsgs.join("; ")}`);
+      }
+    } catch {
+      setError("Terjadi gangguan koneksi saat menghapus data terpilih.");
+    } finally {
+      setSaving(false);
+      setConfirmBulkDelete(false);
     }
   }
 
@@ -178,16 +256,89 @@ export function OverseasAgentManager({
           </p>
         </div>
         <div className="row">
-          <button type="button" className="btn p" onClick={startCreate}>
-            <Plus size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Tambah agen</span>
-          </button>
+          {activeCheckedIds.length > 0 && (
+            <button
+              type="button"
+              className="btn danger"
+              disabled={saving}
+              onClick={() => {
+                setConfirmBulkDelete(true);
+                setPendingRowDeleteId(null);
+              }}
+            >
+              <Trash2 size={14} strokeWidth={1.9} aria-hidden="true" />
+              <span>Hapus terpilih ({activeCheckedIds.length})</span>
+            </button>
+          )}
+          {panelMode === "closed" && (
+            <button type="button" className="btn p" onClick={startCreate}>
+              <Plus size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Tambah agen</span>
+            </button>
+          )}
         </div>
       </div>
 
+      {panelMode === "closed" && error && (
+        <div className="alert" style={{ marginBottom: "14px" }}>
+          {error}
+        </div>
+      )}
       {panelMode === "closed" && success && (
         <div className="alert s" style={{ marginBottom: "14px" }}>
           {success}
+        </div>
+      )}
+
+      {confirmBulkDelete && activeCheckedIds.length > 0 && (
+        <div className="alert w" style={{ marginBottom: "14px" }}>
+          Yakin ingin menghapus permanen{" "}
+          <b>{activeCheckedIds.length} agen luar negeri</b> terpilih? Shipment
+          yang terkait akan dikosongkan penugasannya.
+          <div className="row" style={{ marginTop: "8px" }}>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={handleBulkDelete}
+              disabled={saving}
+            >
+              {saving ? "Menghapus..." : "Ya, hapus semua terpilih"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setConfirmBulkDelete(false)}
+              disabled={saving}
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
+
+      {pendingRowDeleteId && (
+        <div className="alert w" style={{ marginBottom: "14px" }}>
+          Yakin ingin menghapus permanen agen luar negeri{" "}
+          <b>{pendingRowDeleteId}</b>? Shipment terkait akan dikosongkan
+          penugasannya.
+          <div className="row" style={{ marginTop: "8px" }}>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => deleteAgentById(pendingRowDeleteId)}
+              disabled={saving}
+            >
+              {saving ? "Menghapus..." : "Ya, hapus permanen"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setPendingRowDeleteId(null)}
+              disabled={saving}
+            >
+              Batal
+            </button>
+          </div>
         </div>
       )}
 
@@ -207,6 +358,9 @@ export function OverseasAgentManager({
             </div>
             <span className="mu" style={{ fontSize: "12.5px" }}>
               {filtered.length} agen mitra
+              {activeCheckedIds.length > 0
+                ? ` · ${activeCheckedIds.length} dipilih`
+                : ""}
             </span>
           </div>
 
@@ -214,16 +368,27 @@ export function OverseasAgentManager({
             <table>
               <thead>
                 <tr>
+                  <th style={{ width: "36px" }}>
+                    <input
+                      type="checkbox"
+                      checked={allVisibleChecked}
+                      onChange={toggleSelectAll}
+                      style={{ width: "auto" }}
+                      aria-label="Pilih semua agen luar negeri"
+                      title="Pilih semua agen luar negeri"
+                    />
+                  </th>
                   <th>ID</th>
                   <th>Nama agen</th>
                   <th>Perusahaan</th>
                   <th>Negara</th>
+                  <th style={{ textAlign: "right", width: "92px" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="mu">
+                    <td colSpan={6} className="mu">
                       Tidak ada data agen luar negeri yang cocok.
                     </td>
                   </tr>
@@ -231,18 +396,74 @@ export function OverseasAgentManager({
                   filtered.map((a) => {
                     const isSel =
                       panelMode === "edit" && selectedId === a.idAgent;
+                    const isChecked = checkedIds.includes(a.idAgent);
                     return (
                       <tr
                         key={a.idAgent}
                         className={`clickable${isSel ? " sel" : ""}`}
                         onClick={() => selectAgent(a)}
                       >
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleCheck(a.idAgent)}
+                            style={{ width: "auto" }}
+                            aria-label={`Pilih ${a.idAgent}`}
+                          />
+                        </td>
                         <td>
                           <span className="mono">{a.idAgent}</span>
                         </td>
                         <td>{isSel ? <b>{a.nameAgent}</b> : a.nameAgent}</td>
                         <td>{a.namaPerusahaan}</td>
                         <td>{a.negara}</td>
+                        <td
+                          style={{ textAlign: "right" }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div
+                            className="row"
+                            style={{
+                              justifyContent: "flex-end",
+                              gap: "4px",
+                              flexWrap: "nowrap",
+                            }}
+                          >
+                            <button
+                              type="button"
+                              className="btn icon-btn sm"
+                              onClick={() => selectAgent(a)}
+                              title={`Edit ${a.nameAgent}`}
+                              aria-label={`Edit ${a.idAgent}`}
+                            >
+                              <Pencil
+                                size={13}
+                                strokeWidth={1.8}
+                                aria-hidden="true"
+                              />
+                            </button>
+                            <button
+                              type="button"
+                              className="btn icon-btn sm danger"
+                              onClick={() => {
+                                setPendingRowDeleteId(a.idAgent);
+                                setConfirmBulkDelete(false);
+                                setError(null);
+                                setSuccess(null);
+                              }}
+                              title={`Hapus ${a.nameAgent}`}
+                              aria-label={`Hapus ${a.idAgent}`}
+                              disabled={saving}
+                            >
+                              <Trash2
+                                size={13}
+                                strokeWidth={1.8}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                        </td>
                       </tr>
                     );
                   })
@@ -251,9 +472,8 @@ export function OverseasAgentManager({
             </table>
           </div>
           <p className="hint">
-            Mitra tidak memiliki akses login sistem. Klik baris untuk mengubah
-            atau menghapus, atau tekan &ldquo;Tambah agen&rdquo; untuk
-            mendaftarkan mitra baru.
+            Mitra tidak memiliki akses login sistem. Centang baris untuk hapus
+            massal, atau gunakan tombol Edit / Hapus pada kolom Aksi.
           </p>
         </div>
 
@@ -342,7 +562,7 @@ export function OverseasAgentManager({
                 <button
                   type="button"
                   className="btn"
-                  onClick={handleCancel}
+                  onClick={closePanel}
                   disabled={saving}
                 >
                   Batal
@@ -367,7 +587,7 @@ export function OverseasAgentManager({
                     <button
                       type="button"
                       className="btn danger"
-                      onClick={handleDelete}
+                      onClick={() => deleteAgentById(selectedId)}
                       disabled={saving}
                     >
                       Ya, hapus permanen

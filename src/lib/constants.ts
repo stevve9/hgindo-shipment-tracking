@@ -29,13 +29,14 @@ export const TRACKING_STAGE_SEQUENCE: readonly TrackingStage[] = [
   "Landing",
 ] as const;
 
-// 5 tahap template email baku (UC-02)
+// 6 tahap template email baku (UC-02 & UC-12 High-Risk Alert)
 export const EMAIL_TEMPLATE_STAGES: readonly EmailTemplateStage[] = [
   "Booking",
   "Received",
   "Departure",
   "Transit",
   "Landing",
+  "High-Risk Alert",
 ] as const;
 
 // Daftar placeholder yang diizinkan pada template email (UC-02)

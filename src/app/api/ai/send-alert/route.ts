@@ -3,8 +3,8 @@ import { getCurrentAgent } from "@/lib/auth";
 import { sendPreAlertForShipment } from "@/lib/status-email-repository";
 
 /**
- * Mengirim peringatan risiko demurrage (menggunakan alur email Pre-Alert tahap Landing
- * agar patuh pada 5 template baku ERD tanpa menambah tabel/kolom baru).
+ * Mengirim email peringatan risiko demurrage menggunakan template tahap "High-Risk Alert"
+ * (dengan fallback otomatis ke template default High-Risk jika TPL-006 belum dibuat di database).
  */
 export async function POST(request: Request) {
   const session = await getCurrentAgent();
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     for (const idShipment of idShipments) {
       const res = await sendPreAlertForShipment({
         idShipment,
-        stage: "Landing",
+        stage: "High-Risk Alert",
       });
       if (res.ok) sentCount += 1;
       else failedCount += 1;

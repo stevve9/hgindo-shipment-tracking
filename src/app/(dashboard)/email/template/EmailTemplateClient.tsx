@@ -10,6 +10,7 @@ import type { EmailTemplate, EmailTemplateStage } from "@/types/database";
 
 interface EmailTemplateClientProps {
   initialTemplates: EmailTemplate[];
+  initialStage?: EmailTemplateStage;
 }
 
 const SAMPLE_PLACEHOLDER_VALUES: Record<string, string> = {
@@ -31,27 +32,45 @@ function renderSampleText(raw: string): string {
 
 export function EmailTemplateClient({
   initialTemplates,
+  initialStage,
 }: EmailTemplateClientProps) {
   const [templates, setTemplates] = useState<EmailTemplate[]>(initialTemplates);
 
-  const initialSelected =
-    initialTemplates.find((t) => t.tahapanStatus === "Departure") ??
-    initialTemplates[0] ??
-    null;
+  const stageMatched = initialStage
+    ? initialTemplates.find((t) => t.tahapanStatus === initialStage) ?? null
+    : null;
+  const openCreateForStage = Boolean(initialStage && !stageMatched);
+
+  const initialSelected = openCreateForStage
+    ? null
+    : stageMatched ??
+      initialTemplates.find((t) => t.tahapanStatus === "Departure") ??
+      initialTemplates[0] ??
+      null;
 
   const [selectedId, setSelectedId] = useState<string | null>(
     initialSelected?.idTemplate ?? null
   );
   const [namaTemplate, setNamaTemplate] = useState(
-    initialSelected?.namaTemplate ?? ""
+    openCreateForStage && initialStage === "High-Risk Alert"
+      ? "Peringatan Risiko Demurrage (High-Risk)"
+      : initialSelected?.namaTemplate ?? ""
   );
   const [tahapanStatus, setTahapanStatus] = useState<EmailTemplateStage>(
-    initialSelected?.tahapanStatus ?? "Departure"
+    openCreateForStage && initialStage
+      ? initialStage
+      : initialSelected?.tahapanStatus ?? "Departure"
   );
   const [emailSubject, setEmailSubject] = useState(
-    initialSelected?.emailSubject ?? ""
+    openCreateForStage && initialStage === "High-Risk Alert"
+      ? "[PENTING · HGINDO] Peringatan Risiko Demurrage · {{nomor_booking}}"
+      : initialSelected?.emailSubject ?? ""
   );
-  const [emailBody, setEmailBody] = useState(initialSelected?.emailBody ?? "");
+  const [emailBody, setEmailBody] = useState(
+    openCreateForStage && initialStage === "High-Risk Alert"
+      ? "Yth. {{nama_customer}},\n\nPeringatan dini: shipment Anda {{nomor_booking}} ({{nomor_awb_bl}}) pada rute {{rute}} terdeteksi memiliki risiko demurrage tinggi dan mendekati batas akhir free time storage di {{lokasi}}.\nEstimasi ETA: {{eta}}\n\nMohon segera mempercepat proses pengambilan dokumen dan customs clearance agar terhindar dari biaya penumpukan tambahan."
+      : initialSelected?.emailBody ?? ""
+  );
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

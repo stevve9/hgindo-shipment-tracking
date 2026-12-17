@@ -20,7 +20,8 @@ export type EmailTemplateStage =
   | "Received"
   | "Departure"
   | "Transit"
-  | "Landing";
+  | "Landing"
+  | "High-Risk Alert";
 
 export type DeliveryStatus = "Terkirim" | "Gagal Kirim";
 

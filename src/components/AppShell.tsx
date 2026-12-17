@@ -39,6 +39,8 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/booking/baru", label: "Add Shipment Booking" },
       { href: "/booking", label: "Daftar Booking" },
+      { href: "/booking/dokumen", label: "Upload Dokumen Shipping" },
+      { href: "/booking/assign-agen", label: "Assign Agen Luar Negeri" },
     ],
   },
   {
@@ -97,7 +99,10 @@ export function AppShell({ agent, mode, children }: AppShellProps) {
     if (href === "/booking") {
       return (
         pathname === "/booking" ||
-        (pathname.startsWith("/booking/") && pathname !== "/booking/baru")
+        (pathname.startsWith("/booking/") &&
+          pathname !== "/booking/baru" &&
+          pathname !== "/booking/dokumen" &&
+          pathname !== "/booking/assign-agen")
       );
     }
     return pathname === href;

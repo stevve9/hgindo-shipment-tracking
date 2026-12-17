@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Search, X } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { HGIndoAgent } from "@/types/database";
 
@@ -19,8 +19,13 @@ export function HGIndoAgentManager({
     "closed"
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [checkedIds, setCheckedIds] = useState<string[]>([]);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [pendingRowDeleteId, setPendingRowDeleteId] = useState<string | null>(
+    null
+  );
 
-  // State formulir (muncul hanya saat tombol Tambah agen atau baris agen ditekan)
+  // State formulir (muncul hanya saat tombol Tambah agen atau Edit ditekan)
   const [namaHGIndo, setNamaHGIndo] = useState("");
   const [emailHGIndo, setEmailHGIndo] = useState("");
   const [nomorTelepon, setNomorTelepon] = useState("");
@@ -42,6 +47,51 @@ export function HGIndoAgentManager({
     );
   }, [agents, search]);
 
+  const deletableVisibleIds = useMemo(
+    () =>
+      filtered
+        .filter((a) => a.idAgentHGIndo !== currentAgentId)
+        .map((a) => a.idAgentHGIndo),
+    [filtered, currentAgentId]
+  );
+
+  const allVisibleChecked =
+    deletableVisibleIds.length > 0 &&
+    deletableVisibleIds.every((id) => checkedIds.includes(id));
+
+  const activeCheckedIds = useMemo(
+    () =>
+      checkedIds.filter(
+        (id) =>
+          id !== currentAgentId &&
+          agents.some((a) => a.idAgentHGIndo === id)
+      ),
+    [checkedIds, agents, currentAgentId]
+  );
+
+  function toggleSelectAll() {
+    setConfirmBulkDelete(false);
+    if (allVisibleChecked) {
+      setCheckedIds((prev) =>
+        prev.filter((id) => !deletableVisibleIds.includes(id))
+      );
+    } else {
+      setCheckedIds((prev) =>
+        Array.from(new Set([...prev, ...deletableVisibleIds]))
+      );
+    }
+  }
+
+  function toggleCheck(idAgentHGIndo: string) {
+    if (idAgentHGIndo === currentAgentId) return;
+    setConfirmBulkDelete(false);
+    setCheckedIds((prev) =>
+      prev.includes(idAgentHGIndo)
+        ? prev.filter((id) => id !== idAgentHGIndo)
+        : [...prev, idAgentHGIndo]
+    );
+  }
+
   function selectAgent(a: HGIndoAgent) {
     setPanelMode("edit");
     setSelectedId(a.idAgentHGIndo);
@@ -51,6 +101,8 @@ export function HGIndoAgentManager({
     setError(null);
     setSuccess(null);
     setConfirmDelete(false);
+    setPendingRowDeleteId(null);
+    setConfirmBulkDelete(false);
   }
 
   function startCreate() {
@@ -62,6 +114,8 @@ export function HGIndoAgentManager({
     setError(null);
     setSuccess(null);
     setConfirmDelete(false);
+    setPendingRowDeleteId(null);
+    setConfirmBulkDelete(false);
   }
 
   function closePanel() {
@@ -72,10 +126,6 @@ export function HGIndoAgentManager({
     setNomorTelepon("");
     setError(null);
     setConfirmDelete(false);
-  }
-
-  function handleCancel() {
-    closePanel();
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -124,7 +174,7 @@ export function HGIndoAgentManager({
         setSuccess(`Perubahan untuk ${saved.idAgentHGIndo} berhasil disimpan.`);
       } else {
         setAgents((prev) => [...prev, saved]);
-        selectAgent(saved);
+        closePanel();
         setSuccess(
           `Agen HGINDO baru ${saved.idAgentHGIndo} berhasil ditambahkan.`
         );
@@ -136,15 +186,15 @@ export function HGIndoAgentManager({
     }
   }
 
-  async function handleDelete() {
-    if (!selectedId) return;
+  async function deleteAgentById(idToDelete: string) {
+    if (idToDelete === currentAgentId) return;
     setError(null);
     setSuccess(null);
     setSaving(true);
 
     try {
       const res = await fetch(
-        `/api/master/hgindo-agents/${encodeURIComponent(selectedId)}`,
+        `/api/master/hgindo-agents/${encodeURIComponent(idToDelete)}`,
         { method: "DELETE" }
       );
       const body = (await res.json()) as { ok?: boolean; error?: string };
@@ -152,17 +202,63 @@ export function HGIndoAgentManager({
       if (!res.ok) {
         setError(body.error || "Gagal menghapus data agen HGINDO.");
         setConfirmDelete(false);
+        setPendingRowDeleteId(null);
         return;
       }
 
-      setAgents((prev) => prev.filter((a) => a.idAgentHGIndo !== selectedId));
-      closePanel();
-      setSuccess(`Agen HGINDO ${selectedId} berhasil dihapus.`);
+      setAgents((prev) => prev.filter((a) => a.idAgentHGIndo !== idToDelete));
+      setCheckedIds((prev) => prev.filter((id) => id !== idToDelete));
+      if (selectedId === idToDelete) closePanel();
+      setPendingRowDeleteId(null);
+      setSuccess(`Agen HGINDO ${idToDelete} berhasil dihapus.`);
     } catch {
       setError("Terjadi gangguan koneksi saat menghapus data.");
     } finally {
       setSaving(false);
       setConfirmDelete(false);
+    }
+  }
+
+  async function handleBulkDelete() {
+    if (activeCheckedIds.length === 0) return;
+    setError(null);
+    setSuccess(null);
+    setSaving(true);
+
+    const deletedIds: string[] = [];
+    const failedMsgs: string[] = [];
+
+    try {
+      for (const id of activeCheckedIds) {
+        const res = await fetch(
+          `/api/master/hgindo-agents/${encodeURIComponent(id)}`,
+          { method: "DELETE" }
+        );
+        const body = (await res.json()) as { ok?: boolean; error?: string };
+        if (res.ok) {
+          deletedIds.push(id);
+        } else {
+          failedMsgs.push(`${id}: ${body.error || "gagal dihapus"}`);
+        }
+      }
+
+      if (deletedIds.length > 0) {
+        setAgents((prev) =>
+          prev.filter((a) => !deletedIds.includes(a.idAgentHGIndo))
+        );
+        setCheckedIds((prev) => prev.filter((id) => !deletedIds.includes(id)));
+        if (selectedId && deletedIds.includes(selectedId)) closePanel();
+        setSuccess(`${deletedIds.length} agen HGINDO berhasil dihapus.`);
+      }
+
+      if (failedMsgs.length > 0) {
+        setError(`Sebagian gagal dihapus — ${failedMsgs.join("; ")}`);
+      }
+    } catch {
+      setError("Terjadi gangguan koneksi saat menghapus data terpilih.");
+    } finally {
+      setSaving(false);
+      setConfirmBulkDelete(false);
     }
   }
 
@@ -176,16 +272,87 @@ export function HGIndoAgentManager({
           </p>
         </div>
         <div className="row">
-          <button type="button" className="btn p" onClick={startCreate}>
-            <Plus size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Tambah agen</span>
-          </button>
+          {activeCheckedIds.length > 0 && (
+            <button
+              type="button"
+              className="btn danger"
+              disabled={saving}
+              onClick={() => {
+                setConfirmBulkDelete(true);
+                setPendingRowDeleteId(null);
+              }}
+            >
+              <Trash2 size={14} strokeWidth={1.9} aria-hidden="true" />
+              <span>Hapus terpilih ({activeCheckedIds.length})</span>
+            </button>
+          )}
+          {panelMode === "closed" && (
+            <button type="button" className="btn p" onClick={startCreate}>
+              <Plus size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Tambah agen</span>
+            </button>
+          )}
         </div>
       </div>
 
+      {panelMode === "closed" && error && (
+        <div className="alert" style={{ marginBottom: "14px" }}>
+          {error}
+        </div>
+      )}
       {panelMode === "closed" && success && (
         <div className="alert s" style={{ marginBottom: "14px" }}>
           {success}
+        </div>
+      )}
+
+      {confirmBulkDelete && activeCheckedIds.length > 0 && (
+        <div className="alert w" style={{ marginBottom: "14px" }}>
+          Yakin ingin menghapus permanen{" "}
+          <b>{activeCheckedIds.length} agen HGINDO</b> terpilih?
+          <div className="row" style={{ marginTop: "8px" }}>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={handleBulkDelete}
+              disabled={saving}
+            >
+              {saving ? "Menghapus..." : "Ya, hapus semua terpilih"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setConfirmBulkDelete(false)}
+              disabled={saving}
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
+
+      {pendingRowDeleteId && (
+        <div className="alert w" style={{ marginBottom: "14px" }}>
+          Yakin ingin menghapus permanen agen HGINDO <b>{pendingRowDeleteId}</b>
+          ?
+          <div className="row" style={{ marginTop: "8px" }}>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => deleteAgentById(pendingRowDeleteId)}
+              disabled={saving}
+            >
+              {saving ? "Menghapus..." : "Ya, hapus permanen"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setPendingRowDeleteId(null)}
+              disabled={saving}
+            >
+              Batal
+            </button>
+          </div>
         </div>
       )}
 
@@ -205,6 +372,9 @@ export function HGIndoAgentManager({
             </div>
             <span className="mu" style={{ fontSize: "12.5px" }}>
               {filtered.length} agen HGINDO
+              {activeCheckedIds.length > 0
+                ? ` · ${activeCheckedIds.length} dipilih`
+                : ""}
             </span>
           </div>
 
@@ -212,16 +382,29 @@ export function HGIndoAgentManager({
             <table>
               <thead>
                 <tr>
+                  <th style={{ width: "36px" }}>
+                    {deletableVisibleIds.length > 0 ? (
+                      <input
+                        type="checkbox"
+                        checked={allVisibleChecked}
+                        onChange={toggleSelectAll}
+                        style={{ width: "auto" }}
+                        aria-label="Pilih semua agen HGINDO"
+                        title="Pilih semua agen HGINDO"
+                      />
+                    ) : null}
+                  </th>
                   <th>ID</th>
                   <th>Nama</th>
                   <th>Email</th>
                   <th>Telepon</th>
+                  <th style={{ textAlign: "right", width: "92px" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="mu">
+                    <td colSpan={6} className="mu">
                       Tidak ada data agen HGINDO yang cocok.
                     </td>
                   </tr>
@@ -229,18 +412,35 @@ export function HGIndoAgentManager({
                   filtered.map((a) => {
                     const isSel =
                       panelMode === "edit" && selectedId === a.idAgentHGIndo;
+                    const isSelf = a.idAgentHGIndo === currentAgentId;
+                    const isChecked = checkedIds.includes(a.idAgentHGIndo);
                     return (
                       <tr
                         key={a.idAgentHGIndo}
                         className={`clickable${isSel ? " sel" : ""}`}
                         onClick={() => selectAgent(a)}
                       >
+                        <td onClick={(e) => e.stopPropagation()}>
+                          {isSelf ? (
+                            <span className="mu" title="Akun Anda sendiri">
+                              —
+                            </span>
+                          ) : (
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleCheck(a.idAgentHGIndo)}
+                              style={{ width: "auto" }}
+                              aria-label={`Pilih ${a.idAgentHGIndo}`}
+                            />
+                          )}
+                        </td>
                         <td>
                           <span className="mono">{a.idAgentHGIndo}</span>
                         </td>
                         <td>
                           {isSel ? <b>{a.namaHGIndo}</b> : a.namaHGIndo}{" "}
-                          {a.idAgentHGIndo === currentAgentId && (
+                          {isSelf && (
                             <span
                               className="tag ok"
                               style={{ marginLeft: "6px" }}
@@ -251,6 +451,54 @@ export function HGIndoAgentManager({
                         </td>
                         <td>{a.emailHGIndo}</td>
                         <td>{a.nomorTelepon}</td>
+                        <td
+                          style={{ textAlign: "right" }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div
+                            className="row"
+                            style={{
+                              justifyContent: "flex-end",
+                              gap: "4px",
+                              flexWrap: "nowrap",
+                            }}
+                          >
+                            <button
+                              type="button"
+                              className="btn icon-btn sm"
+                              onClick={() => selectAgent(a)}
+                              title={`Edit ${a.namaHGIndo}`}
+                              aria-label={`Edit ${a.idAgentHGIndo}`}
+                            >
+                              <Pencil
+                                size={13}
+                                strokeWidth={1.8}
+                                aria-hidden="true"
+                              />
+                            </button>
+                            {!isSelf && (
+                              <button
+                                type="button"
+                                className="btn icon-btn sm danger"
+                                onClick={() => {
+                                  setPendingRowDeleteId(a.idAgentHGIndo);
+                                  setConfirmBulkDelete(false);
+                                  setError(null);
+                                  setSuccess(null);
+                                }}
+                                title={`Hapus ${a.namaHGIndo}`}
+                                aria-label={`Hapus ${a.idAgentHGIndo}`}
+                                disabled={saving}
+                              >
+                                <Trash2
+                                  size={13}
+                                  strokeWidth={1.8}
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            )}
+                          </div>
+                        </td>
                       </tr>
                     );
                   })
@@ -259,8 +507,8 @@ export function HGIndoAgentManager({
             </table>
           </div>
           <p className="hint">
-            Klik baris untuk mengubah atau menghapus data agen HGINDO, atau
-            tekan &ldquo;Tambah agen&rdquo; untuk mendaftarkan agen baru.
+            Centang baris untuk hapus massal, atau gunakan tombol Edit / Hapus
+            pada kolom Aksi. Akun yang sedang login tidak dapat dihapus.
           </p>
         </div>
 
@@ -341,7 +589,7 @@ export function HGIndoAgentManager({
                 <button
                   type="button"
                   className="btn"
-                  onClick={handleCancel}
+                  onClick={closePanel}
                   disabled={saving}
                 >
                   Batal
@@ -368,7 +616,7 @@ export function HGIndoAgentManager({
                     <button
                       type="button"
                       className="btn danger"
-                      onClick={handleDelete}
+                      onClick={() => deleteAgentById(selectedId)}
                       disabled={saving}
                     >
                       Ya, hapus permanen

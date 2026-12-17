@@ -171,10 +171,17 @@ export function HighRiskAlertsClient({
         <div>
           <h1>Monitor High-Risk Alerts</h1>
           <p className="sub">
-            Pemantauan shipment dengan risiko denda storage (demurrage) tinggi.
+            Pemantauan shipment berisiko denda demurrage tinggi. Peringatan
+            dikirim via email menggunakan template <b>High-Risk Alert</b>.
           </p>
         </div>
         <div className="row">
+          <Link
+            href="/email/template?stage=High-Risk%20Alert"
+            className="btn"
+          >
+            Kelola Template Alert
+          </Link>
           <button
             type="button"
             className="btn p"
@@ -183,7 +190,7 @@ export function HighRiskAlertsClient({
           >
             {sending
               ? "Mengirim..."
-              : `Kirim peringatan ke pelanggan (${visibleSelectedIds.length})`}
+              : `Kirim email peringatan (${visibleSelectedIds.length})`}
           </button>
         </div>
       </div>

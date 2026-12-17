@@ -177,6 +177,15 @@ function createInitialSeedDatabase(): DemoDatabase {
         emailBody:
           "Yth. {{nama_customer}},\n\nShipment {{nomor_booking}} ({{nomor_awb_bl}}) telah tiba (Landing) di {{lokasi}}.\nRute: {{rute}}\nETA: {{eta}}\n\nMohon segera lakukan proses pengambilan dokumen dan clearance agar terhindar dari biaya demurrage.",
       },
+      {
+        idTemplate: "TPL-006",
+        namaTemplate: "Peringatan Risiko Demurrage (High-Risk)",
+        tahapanStatus: "High-Risk Alert",
+        emailSubject:
+          "[PENTING · HGINDO] Peringatan Risiko Demurrage · {{nomor_booking}}",
+        emailBody:
+          "Yth. {{nama_customer}},\n\nPeringatan dini: shipment Anda {{nomor_booking}} ({{nomor_awb_bl}}) pada rute {{rute}} terdeteksi memiliki risiko demurrage tinggi dan mendekati batas akhir free time storage di {{lokasi}}.\nEstimasi ETA: {{eta}}\n\nMohon segera mempercepat proses pengambilan dokumen dan customs clearance agar terhindar dari biaya penumpukan tambahan.",
+      },
     ],
     Shipment: [
       {

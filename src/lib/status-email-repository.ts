@@ -478,6 +478,17 @@ export async function updateShipmentStatusWithAI(input: {
 // ============================================================================
 
 function buildDefaultFallbackTemplate(stage: EmailTemplateStage): EmailTemplate {
+  if (stage === "High-Risk Alert") {
+    return {
+      idTemplate: "TPL-005",
+      namaTemplate: "Peringatan Risiko Demurrage (High-Risk)",
+      tahapanStatus: stage,
+      emailSubject:
+        "[PENTING · HGINDO] Peringatan Risiko Demurrage · {{nomor_booking}}",
+      emailBody:
+        "Yth. {{nama_customer}},\n\nPeringatan dini: shipment Anda {{nomor_booking}} ({{nomor_awb_bl}}) pada rute {{rute}} terdeteksi memiliki risiko demurrage tinggi dan mendekati batas akhir free time storage di {{lokasi}}.\nEstimasi ETA: {{eta}}\n\nMohon segera mempercepat proses pengambilan dokumen dan customs clearance agar terhindar dari biaya penumpukan tambahan.",
+    };
+  }
   return {
     idTemplate: "TPL-003",
     namaTemplate: `Default Pre-Alert ${stage}`,

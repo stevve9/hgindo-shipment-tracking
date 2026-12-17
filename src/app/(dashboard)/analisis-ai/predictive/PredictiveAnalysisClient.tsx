@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ShipmentPredictionView } from "@/lib/ai-repository";
@@ -22,7 +23,10 @@ export function PredictiveAnalysisClient({
   const [selectedId, setSelectedId] = useState<string>(
     initialItems[0]?.shipment.idShipment ?? ""
   );
-  const [calculating, setCalculating] = useState(false);
+  const [calculatingMode, setCalculatingMode] = useState<
+    "create" | "update" | "simulate" | null
+  >(null);
+  const calculating = calculatingMode !== null;
   const [fallbackMode, setFallbackMode] = useState(false);
   const [fallbackMessage, setFallbackMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -32,23 +36,28 @@ export function PredictiveAnalysisClient({
     [items, selectedId]
   );
 
-  async function handleRecalculate(simulateFailure = false) {
-    setCalculating(true);
+  async function handleRecalculate(
+    mode: "create" | "update",
+    simulateFailure = false
+  ) {
+    setCalculatingMode(simulateFailure ? "simulate" : mode);
     setFallbackMessage(null);
     setSuccessMessage(null);
 
     try {
       const res = await fetch("/api/ai/recalculate", {
-        method: "POST",
+        method: mode === "update" ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idShipment: selectedId || undefined,
+          mode,
           simulateFailure,
         }),
       });
 
       const body = (await res.json()) as {
         data?: AIPrediction[];
+        operation?: "created" | "updated";
         error?: string;
         fallback?: boolean;
       };
@@ -62,26 +71,53 @@ export function PredictiveAnalysisClient({
         return;
       }
 
-      const updatedMap = new Map(
-        (body.data ?? []).map((p) => [p.idShipment, p])
-      );
+      const returned = body.data ?? [];
+      const updatedMap = new Map(returned.map((p) => [p.idShipment, p]));
       setItems((prev) =>
         prev.map((item) => {
           const updatedPred = updatedMap.get(item.shipment.idShipment);
-          return updatedPred ? { ...item, prediction: updatedPred } : item;
+          if (!updatedPred) return item;
+          const nextHistory =
+            body.operation === "updated"
+              ? item.history.some(
+                  (h) => h.idPrediction === updatedPred.idPrediction
+                )
+                ? item.history.map((h) =>
+                    h.idPrediction === updatedPred.idPrediction
+                      ? updatedPred
+                      : h
+                  )
+                : [updatedPred, ...item.history]
+              : [updatedPred, ...item.history];
+          return {
+            ...item,
+            prediction: updatedPred,
+            history: nextHistory,
+          };
         })
       );
       setFallbackMode(false);
-      setSuccessMessage(
-        `Prediksi AI untuk ${selectedId} berhasil dihitung ulang dan disimpan.`
-      );
+      const firstPred = returned[0];
+      if (body.operation === "updated" && firstPred) {
+        setSuccessMessage(
+          `Prediksi AI ${firstPred.idPrediction} untuk ${selectedId} berhasil diperbarui (Update) dengan kalkulasi terbaru.`
+        );
+      } else if (firstPred) {
+        setSuccessMessage(
+          `Prediksi AI baru ${firstPred.idPrediction} untuk ${selectedId} berhasil dibuat dan disimpan (Create).`
+        );
+      } else {
+        setSuccessMessage(
+          `Prediksi AI untuk ${selectedId} berhasil disimpan.`
+        );
+      }
     } catch {
       setFallbackMode(true);
       setFallbackMessage(
         "Layanan AI sedang tidak tersedia. Layar menampilkan estimasi jadwal standar."
       );
     } finally {
-      setCalculating(false);
+      setCalculatingMode(null);
     }
   }
 
@@ -98,11 +134,11 @@ export function PredictiveAnalysisClient({
             &lt; 40, Medium 40–69,99, High &ge; 70).
           </p>
         </div>
-        <div className="row">
+        <div className="row" style={{ flexWrap: "wrap" }}>
           <button
             type="button"
             className="btn"
-            onClick={() => handleRecalculate(true)}
+            onClick={() => handleRecalculate("create", true)}
             disabled={calculating || !selected}
             title="Uji kondisi gagal UC-06 saat layanan AI bermasalah"
           >
@@ -110,11 +146,35 @@ export function PredictiveAnalysisClient({
           </button>
           <button
             type="button"
-            className="btn p"
-            onClick={() => handleRecalculate(false)}
-            disabled={calculating || !selected}
+            className="btn"
+            onClick={() => handleRecalculate("update", false)}
+            disabled={calculating || !selected || !pred}
+            title={
+              pred
+                ? `Perbarui record prediksi terakhir (${pred.idPrediction}) dengan kalkulasi terbaru`
+                : "Belum ada prediksi untuk diperbarui; gunakan Buat prediksi baru terlebih dahulu"
+            }
           >
-            {calculating ? "Menghitung..." : "Hitung ulang"}
+            <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
+            <span>
+              {calculatingMode === "update"
+                ? "Memperbarui..."
+                : "Perbarui prediksi (Update)"}
+            </span>
+          </button>
+          <button
+            type="button"
+            className="btn p"
+            onClick={() => handleRecalculate("create", false)}
+            disabled={calculating || !selected}
+            title="Hitung dan simpan record prediksi AI baru ke database"
+          >
+            <Plus size={14} strokeWidth={2} aria-hidden="true" />
+            <span>
+              {calculatingMode === "create"
+                ? "Menyimpan..."
+                : "Buat prediksi baru (Create)"}
+            </span>
           </button>
         </div>
       </div>
@@ -224,7 +284,7 @@ export function PredictiveAnalysisClient({
 
           <p className="hint">
             {!showFallback && pred
-              ? `Terakhir dihitung ${formatShortDateTime(
+              ? `Record aktif: ${pred.idPrediction} · Terakhir dihitung ${formatShortDateTime(
                   pred.lastCalculated
                 )} · Jadwal standar: ${formatShortDate(
                   selected.standardETA
@@ -240,6 +300,53 @@ export function PredictiveAnalysisClient({
               <b>{formatShortDate(selected.standardETA)}</b>, free time{" "}
               <b>{selected.shipment.freeTimeDays} hari</b>, status terakhir{" "}
               <b>{selected.shipment.statusTerakhir}</b>.
+            </div>
+          )}
+
+          {selected.history.length > 0 && (
+            <div style={{ marginTop: "20px", marginBottom: "24px" }}>
+              <h2>
+                Riwayat Prediksi AI · {selected.shipment.idShipment} (
+                {selected.history.length})
+              </h2>
+              <div className="tw">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID Prediksi</th>
+                      <th>Waktu Kalkulasi</th>
+                      <th>ETA Prediksi</th>
+                      <th>Delay</th>
+                      <th>Skor &amp; Kategori</th>
+                      <th>Free Time Sisa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selected.history.map((h, idx) => (
+                      <tr key={h.idPrediction}>
+                        <td className="m">
+                          {h.idPrediction}{" "}
+                          {idx === 0 && <span className="tag ok">Terbaru</span>}
+                        </td>
+                        <td className="mu" style={{ fontSize: "12px" }}>
+                          {formatShortDateTime(h.lastCalculated)}
+                        </td>
+                        <td>{formatShortDate(h.predictedETA)}</td>
+                        <td>{h.estimatedDelayDays} hari</td>
+                        <td>
+                          {Number(h.delayRiskScore)
+                            .toFixed(2)
+                            .replace(".", ",")}{" "}
+                          <span className={getRiskTagClass(h.riskCategory)}>
+                            {h.riskCategory}
+                          </span>
+                        </td>
+                        <td>{h.remainingFreeTime} hari</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </>
