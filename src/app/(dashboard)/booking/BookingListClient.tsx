@@ -117,14 +117,13 @@ export function BookingListClient({
               <th>Moda</th>
               <th>Rute</th>
               <th>Status</th>
-              <th>Dokumen &amp; Agen</th>
               <th style={{ textAlign: "right" }}>Aksi</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={7} className="mu">
+                <td colSpan={6} className="mu">
                   Tidak ada booking yang sesuai kriteria filter.
                 </td>
               </tr>
@@ -164,71 +163,68 @@ export function BookingListClient({
                         {shipment.statusTerakhir}
                       </span>
                     </td>
-                    <td>
+                    <td style={{ textAlign: "right" }}>
                       <div
                         className="row"
-                        style={{ gap: "4px", flexWrap: "nowrap" }}
+                        style={{
+                          justifyContent: "flex-end",
+                          gap: "6px",
+                          flexWrap: "nowrap",
+                        }}
                       >
                         <Link
                           href={`/booking/${shipment.idShipment}#dokumen`}
-                          className="btn sm-btn"
+                          className="icon-btn"
                           style={{
-                            padding: "2px 7px",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "3px",
+                            padding: "4px 6px",
+                            borderRadius: "6px",
+                            color: docCount > 0 ? "var(--ac)" : "var(--mu)",
                             fontSize: "11.5px",
-                            minHeight: "24px",
-                            gap: "4px",
-                            whiteSpace: "nowrap",
+                            fontWeight: 600,
+                            textDecoration: "none",
                           }}
-                          title="Unggah atau lihat dokumen pengiriman (AWB/BL, Invoice, Packing List)"
+                          title={
+                            docCount > 0
+                              ? `Dokumen pengiriman (${docCount} file) · Klik untuk unggah/kelola`
+                              : "Upload Dokumen Shipping (AWB/BL, Invoice, Packing List)"
+                          }
+                          aria-label={`Upload dokumen ${shipment.idShipment}`}
                         >
-                          <FileUp size={11} strokeWidth={1.9} aria-hidden="true" />
-                          <span>
-                            {docCount > 0 ? `${docCount} Dok` : "Dokumen"}
-                          </span>
+                          <FileUp size={15} strokeWidth={1.8} aria-hidden="true" />
+                          {docCount > 0 && <span>{docCount}</span>}
                         </Link>
                         <Link
                           href={`/booking/${shipment.idShipment}#assign-agen`}
-                          className="btn sm-btn"
+                          className="icon-btn"
                           style={{
-                            padding: "2px 7px",
-                            fontSize: "11.5px",
-                            minHeight: "24px",
-                            gap: "4px",
-                            whiteSpace: "nowrap",
-                            maxWidth: "120px",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            padding: "4px 6px",
+                            borderRadius: "6px",
+                            color: overseasAgent ? "var(--ok)" : "var(--mu)",
+                            textDecoration: "none",
                           }}
                           title={
                             overseasAgent
-                              ? `Agen luar negeri: ${overseasAgent.nameAgent} (${overseasAgent.negara})`
-                              : "Tugaskan agen luar negeri untuk shipment ini"
+                              ? `Agen luar negeri: ${overseasAgent.nameAgent} (${overseasAgent.negara}) · Klik untuk ubah`
+                              : "Assign Agen Luar Negeri untuk shipment ini"
                           }
+                          aria-label={`Assign agen luar negeri ${shipment.idShipment}`}
                         >
-                          <UserCheck
-                            size={11}
-                            strokeWidth={1.9}
-                            style={{ flexShrink: 0 }}
-                            aria-hidden="true"
-                          />
-                          <span
-                            style={{
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            {overseasAgent ? overseasAgent.nameAgent : "Agen"}
-                          </span>
+                          <UserCheck size={15} strokeWidth={1.8} aria-hidden="true" />
+                        </Link>
+                        <Link
+                          className={needsConfirm ? "btn p sm-btn" : "btn sm-btn"}
+                          href={`/booking/${shipment.idShipment}${
+                            needsConfirm ? "#konfirmasi" : ""
+                          }`}
+                        >
+                          {needsConfirm ? "Konfirmasi" : "Detail"}
                         </Link>
                       </div>
-                    </td>
-                    <td style={{ textAlign: "right" }}>
-                      <Link
-                        className={needsConfirm ? "btn p sm-btn" : "btn sm-btn"}
-                        href={`/booking/${shipment.idShipment}${
-                          needsConfirm ? "#konfirmasi" : ""
-                        }`}
-                      >
-                        {needsConfirm ? "Konfirmasi" : "Detail"}
-                      </Link>
                     </td>
                   </tr>
                 );
@@ -238,10 +234,9 @@ export function BookingListClient({
         </table>
       </div>
       <p className="hint">
-        Menampilkan {filtered.length} dari {items.length} shipment. Gunakan
-        tombol <b>Upload Dokumen</b> atau <b>Assign Agen</b> pada masing-masing
-        baris untuk langsung membuka bagian unggah dokumen shipping dan
-        penugasan agen luar negeri di Detail Booking.
+        Menampilkan {filtered.length} dari {items.length} shipment. Arahkan
+        kursor atau klik ikon dokumen &amp; agen di kolom Aksi untuk langsung
+        mengunggah dokumen shipping atau menugaskan agen luar negeri.
       </p>
     </div>
   );
