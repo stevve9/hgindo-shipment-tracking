@@ -285,9 +285,6 @@ export function BookingDetailClient({
           >
             Update status
           </Link>
-          <a className="btn" href="#konfirmasi">
-            Kirim konfirmasi booking
-          </a>
           <Link
             className="btn p"
             href={`/status/pre-alert?shipment=${encodeURIComponent(
