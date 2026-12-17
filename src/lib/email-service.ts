@@ -1,4 +1,5 @@
 import { promises as dns } from "node:dns";
+import tls from "node:tls";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { isValidEmail } from "@/lib/constants";
@@ -342,6 +343,178 @@ async function verifyRecipientEmail(
   }
 }
 
+function escapeImapString(val: string): string {
+  return val.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+/**
+ * Mengecek inbox Gmail pengirim (read-only via IMAP TLS port 993) selama beberapa detik
+ * setelah pengiriman untuk mendeteksi pantulan otomatis (bounce) dari mailer-daemon
+ * seperti "550 5.1.1 Address not found" pada alamat @gmail.com / provider lain yang tidak ada.
+ */
+async function checkGmailBounceViaImap(params: {
+  gmailUser: string;
+  gmailAppPassword: string;
+  recipient: string;
+  sentAtMs: number;
+}): Promise<string | null> {
+  const { gmailUser, gmailAppPassword, recipient, sentAtMs } = params;
+  const recipientLower = recipient.toLowerCase();
+
+  // Format tanggal IMAP: DD-Mon-YYYY (contoh: 17-Dec-2026)
+  const months = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+  const d = new Date(sentAtMs - 24 * 60 * 60 * 1000);
+  const sinceDate = `${String(d.getUTCDate()).padStart(2, "0")}-${months[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
+
+  const queryOnce = (): Promise<string | null> =>
+    new Promise((resolve) => {
+      let settled = false;
+      const done = (val: string | null) => {
+        if (settled) return;
+        settled = true;
+        try {
+          socket.destroy();
+        } catch {
+          // ignore
+        }
+        resolve(val);
+      };
+
+      const timer = setTimeout(() => done(null), 5000);
+
+      const socket = tls.connect(
+        {
+          host: "imap.gmail.com",
+          port: 993,
+          servername: "imap.gmail.com",
+        },
+        () => {
+          // Tunggu greeting * OK
+        }
+      );
+
+      socket.setEncoding("utf8");
+      let buffer = "";
+      let step: "GREETING" | "LOGIN" | "EXAMINE" | "SEARCH" | "FETCH" | "DONE" =
+        "GREETING";
+      let searchIds: string[] = [];
+
+      const sendCmd = (cmd: string) => {
+        try {
+          socket.write(`${cmd}\r\n`);
+        } catch {
+          clearTimeout(timer);
+          done(null);
+        }
+      };
+
+      socket.on("data", (chunk: string) => {
+        buffer += chunk;
+
+        if (step === "GREETING" && buffer.includes("\r\n")) {
+          buffer = "";
+          step = "LOGIN";
+          sendCmd(
+            `A1 LOGIN "${escapeImapString(gmailUser)}" "${escapeImapString(
+              gmailAppPassword
+            )}"`
+          );
+          return;
+        }
+
+        if (step === "LOGIN" && /A1 (OK|NO|BAD)/.test(buffer)) {
+          if (!/A1 OK/.test(buffer)) {
+            clearTimeout(timer);
+            done(null);
+            return;
+          }
+          buffer = "";
+          step = "EXAMINE";
+          sendCmd("A2 EXAMINE INBOX");
+          return;
+        }
+
+        if (step === "EXAMINE" && /A2 (OK|NO|BAD)/.test(buffer)) {
+          if (!/A2 OK/.test(buffer)) {
+            clearTimeout(timer);
+            done(null);
+            return;
+          }
+          buffer = "";
+          step = "SEARCH";
+          sendCmd(
+            `A3 SEARCH SINCE ${sinceDate} FROM "mailer-daemon" TEXT "${escapeImapString(
+              recipientLower
+            )}"`
+          );
+          return;
+        }
+
+        if (step === "SEARCH" && /A3 (OK|NO|BAD)/.test(buffer)) {
+          const match = buffer.match(/\* SEARCH([^\r\n]*)/i);
+          if (match && match[1].trim()) {
+            searchIds = match[1].trim().split(/\s+/).filter(Boolean);
+          }
+          if (searchIds.length === 0) {
+            step = "DONE";
+            sendCmd("A5 LOGOUT");
+            clearTimeout(timer);
+            done(null);
+            return;
+          }
+          const latestId = searchIds[searchIds.length - 1];
+          buffer = "";
+          step = "FETCH";
+          sendCmd(`A4 FETCH ${latestId} (INTERNALDATE BODY.PEEK[TEXT]<0.1200>)`);
+          return;
+        }
+
+        if (step === "FETCH" && /A4 (OK|NO|BAD)/.test(buffer)) {
+          const raw = buffer;
+          step = "DONE";
+          sendCmd("A5 LOGOUT");
+          clearTimeout(timer);
+
+          const lowerRaw = raw.toLowerCase();
+          const hasRecipient = lowerRaw.includes(recipientLower);
+          const isBounceMsg =
+            lowerRaw.includes("address not found") ||
+            lowerRaw.includes("550") ||
+            lowerRaw.includes("5.1.1") ||
+            lowerRaw.includes("does not exist") ||
+            lowerRaw.includes("delivery incomplete") ||
+            lowerRaw.includes("undeliverable") ||
+            lowerRaw.includes("couldn't be delivered");
+
+          if (hasRecipient && isBounceMsg) {
+            done(
+              `Alamat email ${recipient} tidak ditemukan / tidak tersedia (550 5.1.1 Address not found — ditolak oleh server penerima).`
+            );
+            return;
+          }
+          done(null);
+        }
+      });
+
+      socket.on("error", () => {
+        clearTimeout(timer);
+        done(null);
+      });
+    });
+
+  // Tunggu 2.8 detik agar bounce cepat dari Gmail (biasanya 1-3 detik) sempat masuk
+  await new Promise((r) => setTimeout(r, 2800));
+  const firstCheck = await queryOnce();
+  if (firstCheck) return firstCheck;
+
+  // Cek ulang sekali lagi setelah 2.5 detik tambahan
+  await new Promise((r) => setTimeout(r, 2500));
+  return queryOnce();
+}
+
 /**
  * Mengirim email melalui:
  * 1. Gmail SMTP (nodemailer) jika GMAIL_USER & GMAIL_APP_PASSWORD terisi (bisa kirim ke semua email gratis).
@@ -403,6 +576,21 @@ export async function dispatchEmail(params: {
         return {
           delivered: false,
           errorMessage: `Alamat email ${recipient} ditolak oleh server SMTP tujuan.`,
+          provider: "gmail",
+        };
+      }
+
+      // Verifikasi pantulan cepat (bounce 550 5.1.1) di inbox pengirim via IMAP TLS
+      const bounceError = await checkGmailBounceViaImap({
+        gmailUser,
+        gmailAppPassword,
+        recipient,
+        sentAtMs: Date.now(),
+      });
+      if (bounceError) {
+        return {
+          delivered: false,
+          errorMessage: bounceError,
           provider: "gmail",
         };
       }
