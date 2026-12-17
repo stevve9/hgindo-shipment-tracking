@@ -348,7 +348,7 @@ export function BookingDetailClient({
             <dd>{shipment.freeTimeDays} hari</dd>
           </dl>
 
-          <h2>Dokumen pengiriman</h2>
+          <h2 id="dokumen">Dokumen pengiriman</h2>
           <div className="tw">
             <table>
               <thead>
@@ -531,7 +531,7 @@ export function BookingDetailClient({
         </div>
 
         <div className="pane">
-          <h2 style={{ marginTop: 0 }}>Agen luar negeri</h2>
+          <h2 id="assign-agen" style={{ marginTop: 0 }}>Agen luar negeri</h2>
           {assignedAgent ? (
             <p style={{ margin: "0 0 12px" }}>
               <b>{assignedAgent.nameAgent}</b>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { FileUp, Search, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CopyIdButton } from "@/components/CopyIdButton";
@@ -10,9 +10,13 @@ import { formatShortRoute, getShipmentStatusTagClass } from "@/lib/format";
 
 interface BookingListClientProps {
   items: ShipmentListItem[];
+  docCounts: Record<string, number>;
 }
 
-export function BookingListClient({ items }: BookingListClientProps) {
+export function BookingListClient({
+  items,
+  docCounts,
+}: BookingListClientProps) {
   const [search, setSearch] = useState("");
   const [modaFilter, setModaFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -113,7 +117,7 @@ export function BookingListClient({ items }: BookingListClientProps) {
               <th>Moda</th>
               <th>Rute</th>
               <th>Status</th>
-              <th>Free time</th>
+              <th>Dokumen &amp; Agen</th>
               <th style={{ textAlign: "right" }}>Aksi</th>
             </tr>
           </thead>
@@ -126,7 +130,8 @@ export function BookingListClient({ items }: BookingListClientProps) {
               </tr>
             ) : (
               filtered.map((item) => {
-                const { shipment, customer } = item;
+                const { shipment, customer, overseasAgent } = item;
+                const docCount = docCounts[shipment.idShipment] ?? 0;
                 const needsConfirm =
                   shipment.statusTerakhir === "Booking Dibuat";
                 return (
@@ -159,7 +164,34 @@ export function BookingListClient({ items }: BookingListClientProps) {
                         {shipment.statusTerakhir}
                       </span>
                     </td>
-                    <td>{shipment.freeTimeDays} hari</td>
+                    <td>
+                      <div className="row" style={{ gap: "6px", flexWrap: "wrap" }}>
+                        <Link
+                          href={`/booking/${shipment.idShipment}#dokumen`}
+                          className="btn sm-btn"
+                          title="Unggah atau lihat dokumen pengiriman (AWB/BL, Invoice, Packing List)"
+                        >
+                          <FileUp size={12} strokeWidth={1.9} aria-hidden="true" />
+                          <span>
+                            {docCount > 0 ? `${docCount} Dokumen` : "Upload Dokumen"}
+                          </span>
+                        </Link>
+                        <Link
+                          href={`/booking/${shipment.idShipment}#assign-agen`}
+                          className="btn sm-btn"
+                          title={
+                            overseasAgent
+                              ? `Agen luar negeri: ${overseasAgent.nameAgent} (${overseasAgent.negara})`
+                              : "Tugaskan agen luar negeri untuk shipment ini"
+                          }
+                        >
+                          <UserCheck size={12} strokeWidth={1.9} aria-hidden="true" />
+                          <span>
+                            {overseasAgent ? overseasAgent.nameAgent : "Assign Agen"}
+                          </span>
+                        </Link>
+                      </div>
+                    </td>
                     <td style={{ textAlign: "right" }}>
                       <Link
                         className={needsConfirm ? "btn p sm-btn" : "btn sm-btn"}
@@ -178,9 +210,10 @@ export function BookingListClient({ items }: BookingListClientProps) {
         </table>
       </div>
       <p className="hint">
-        Menampilkan {filtered.length} dari {items.length} shipment. Klik ID
-        Shipment untuk membuka Detail Booking, unggah dokumen, atau kirim
-        konfirmasi.
+        Menampilkan {filtered.length} dari {items.length} shipment. Gunakan
+        tombol <b>Upload Dokumen</b> atau <b>Assign Agen</b> pada masing-masing
+        baris untuk langsung membuka bagian unggah dokumen shipping dan
+        penugasan agen luar negeri di Detail Booking.
       </p>
     </div>
   );
