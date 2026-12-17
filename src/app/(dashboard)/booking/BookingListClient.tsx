@@ -165,29 +165,57 @@ export function BookingListClient({
                       </span>
                     </td>
                     <td>
-                      <div className="row" style={{ gap: "6px", flexWrap: "wrap" }}>
+                      <div
+                        className="row"
+                        style={{ gap: "4px", flexWrap: "nowrap" }}
+                      >
                         <Link
                           href={`/booking/${shipment.idShipment}#dokumen`}
                           className="btn sm-btn"
+                          style={{
+                            padding: "2px 7px",
+                            fontSize: "11.5px",
+                            minHeight: "24px",
+                            gap: "4px",
+                            whiteSpace: "nowrap",
+                          }}
                           title="Unggah atau lihat dokumen pengiriman (AWB/BL, Invoice, Packing List)"
                         >
-                          <FileUp size={12} strokeWidth={1.9} aria-hidden="true" />
+                          <FileUp size={11} strokeWidth={1.9} aria-hidden="true" />
                           <span>
-                            {docCount > 0 ? `${docCount} Dokumen` : "Upload Dokumen"}
+                            {docCount > 0 ? `${docCount} Dok` : "Dokumen"}
                           </span>
                         </Link>
                         <Link
                           href={`/booking/${shipment.idShipment}#assign-agen`}
                           className="btn sm-btn"
+                          style={{
+                            padding: "2px 7px",
+                            fontSize: "11.5px",
+                            minHeight: "24px",
+                            gap: "4px",
+                            whiteSpace: "nowrap",
+                            maxWidth: "120px",
+                          }}
                           title={
                             overseasAgent
                               ? `Agen luar negeri: ${overseasAgent.nameAgent} (${overseasAgent.negara})`
                               : "Tugaskan agen luar negeri untuk shipment ini"
                           }
                         >
-                          <UserCheck size={12} strokeWidth={1.9} aria-hidden="true" />
-                          <span>
-                            {overseasAgent ? overseasAgent.nameAgent : "Assign Agen"}
+                          <UserCheck
+                            size={11}
+                            strokeWidth={1.9}
+                            style={{ flexShrink: 0 }}
+                            aria-hidden="true"
+                          />
+                          <span
+                            style={{
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                            }}
+                          >
+                            {overseasAgent ? overseasAgent.nameAgent : "Agen"}
                           </span>
                         </Link>
                       </div>
