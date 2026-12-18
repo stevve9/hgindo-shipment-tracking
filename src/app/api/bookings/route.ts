@@ -149,9 +149,6 @@ export async function POST(request: Request) {
             recipientEmail: detail.customer.email,
             deliveryStatus: sendResult.delivered ? "Terkirim" : "Gagal Kirim",
             errorMessage: sendResult.errorMessage,
-            newShipmentStatus: sendResult.delivered
-              ? "Booking Terkonfirmasi"
-              : undefined,
           });
           if (recorded.shipment) {
             finalShipment = recorded.shipment;
