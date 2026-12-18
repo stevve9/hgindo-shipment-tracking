@@ -2,6 +2,7 @@
 
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { CopyIdButton } from "@/components/CopyIdButton";
 import type { ShipmentDetailData } from "@/lib/booking-repository";
@@ -31,6 +32,7 @@ export function BookingDetailClient({
   trackingUrl,
   justCreated,
 }: BookingDetailClientProps) {
+  const router = useRouter();
   const [shipment, setShipment] = useState<Shipment>(initialDetail.shipment);
   const [documents, setDocuments] = useState<ShippingDocument[]>(
     initialDetail.documents
@@ -245,6 +247,8 @@ export function BookingDetailClient({
       }
 
       setSaveSuccess(`Data booking ${shipment.idShipment} berhasil disimpan.`);
+      router.push("/booking");
+      router.refresh();
     } catch {
       setSaveError("Terjadi gangguan koneksi saat menyimpan booking.");
     } finally {
