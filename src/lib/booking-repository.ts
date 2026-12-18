@@ -304,7 +304,7 @@ export async function createShipmentBooking(input: {
       transitLocation: input.transitLocation,
       carrierName: input.carrierName,
       freeTimeDays: input.freeTimeDays,
-      statusTerakhir: "Booking Dibuat",
+      statusTerakhir: "Booking Terkonfirmasi",
       tanggalBooking: nowIso,
     };
 
@@ -355,7 +355,7 @@ export async function createShipmentBooking(input: {
     transitLocation: input.transitLocation,
     carrierName: input.carrierName,
     freeTimeDays: input.freeTimeDays,
-    statusTerakhir: "Booking Dibuat",
+    statusTerakhir: "Booking Terkonfirmasi",
     tanggalBooking: nowIso,
   };
 

@@ -62,10 +62,10 @@ export function BookingDetailClient({
   const [assignError, setAssignError] = useState<string | null>(null);
   const [assignSuccess, setAssignSuccess] = useState<string | null>(null);
 
-  // UC-07: Konfirmasi booking
-  const [sendingConfirm, setSendingConfirm] = useState(false);
-  const [confirmError, setConfirmError] = useState<string | null>(null);
-  const [confirmSuccess, setConfirmSuccess] = useState<string | null>(null);
+  // Simpan perubahan booking
+  const [savingBooking, setSavingBooking] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
 
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -213,46 +213,42 @@ export function BookingDetailClient({
     }
   }
 
-  async function handleSendConfirmation() {
-    setConfirmError(null);
-    setConfirmSuccess(null);
-    setSendingConfirm(true);
+  async function handleSaveBooking() {
+    setSaveError(null);
+    setSaveSuccess(null);
+    setSavingBooking(true);
 
     try {
-      const res = await fetch(
-        `/api/bookings/${encodeURIComponent(shipment.idShipment)}/confirm`,
-        { method: "POST" }
-      );
+      // Jika agen luar negeri diubah di dropdown namun belum diklik tombol "Tugaskan", simpan sekalian
+      if (selectedAgentId && selectedAgentId !== (shipment.idAgent ?? "")) {
+        const res = await fetch(
+          `/api/bookings/${encodeURIComponent(shipment.idShipment)}/assign-agent`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idAgent: selectedAgentId }),
+          }
+        );
 
-      const body = (await res.json()) as {
-        ok?: boolean;
-        provider?: string;
-        data?: { shipment: Shipment };
-        error?: string;
-      };
+        const body = (await res.json()) as {
+          data?: { shipment: Shipment; overseasAgent: OverseasAgent };
+          error?: string;
+        };
 
-      if (body.data?.shipment) {
+        if (!res.ok || !body.data) {
+          setSaveError(body.error || "Gagal menyimpan perubahan booking.");
+          return;
+        }
+
         setShipment(body.data.shipment);
+        setAssignedAgent(body.data.overseasAgent);
       }
 
-      if (!res.ok) {
-        setConfirmError(body.error || "Gagal mengirim email konfirmasi.");
-        return;
-      }
-
-      const modeNote =
-        body.provider === "gmail"
-          ? "via Gmail"
-          : body.provider === "resend"
-          ? "via Resend"
-          : "(simulasi lokal)";
-      setConfirmSuccess(
-        `Email konfirmasi berhasil dikirim ke ${customer?.email} ${modeNote}. Status shipment: ${body.data?.shipment.statusTerakhir}.`
-      );
+      setSaveSuccess(`Data booking ${shipment.idShipment} berhasil disimpan.`);
     } catch {
-      setConfirmError("Terjadi gangguan koneksi saat mengirim email.");
+      setSaveError("Terjadi gangguan koneksi saat menyimpan booking.");
     } finally {
-      setSendingConfirm(false);
+      setSavingBooking(false);
     }
   }
 
@@ -298,9 +294,9 @@ export function BookingDetailClient({
 
       {justCreated && (
         <div className="alert s" style={{ marginBottom: "20px" }}>
-          Booking <b>{shipment.idShipment}</b> berhasil dibuat dengan status
-          awal <b>Booking Dibuat</b>. Anda dapat mengunggah dokumen, menugaskan
-          agen luar negeri, dan mengirim email konfirmasi di bawah ini.
+          Booking <b>{shipment.idShipment}</b> berhasil dibuat dengan status{" "}
+          <b>{shipment.statusTerakhir}</b>. Anda dapat mengunggah dokumen
+          pengiriman atau memperbarui penugasan agen luar negeri di bawah ini.
         </div>
       )}
 
@@ -450,22 +446,22 @@ export function BookingDetailClient({
           </form>
 
           <div
-            id="konfirmasi"
+            id="simpan-booking"
             style={{
               marginTop: "24px",
               paddingTop: "18px",
               borderTop: "1px solid var(--bd)",
             }}
           >
-            {confirmError && <div className="alert">{confirmError}</div>}
-            {confirmSuccess && <div className="alert s">{confirmSuccess}</div>}
+            {saveError && <div className="alert">{saveError}</div>}
+            {saveSuccess && <div className="alert s">{saveSuccess}</div>}
 
             <div className="row" style={{ alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
               <button
                 type="button"
                 className="btn p"
-                onClick={handleSendConfirmation}
-                disabled={sendingConfirm}
+                onClick={handleSaveBooking}
+                disabled={savingBooking}
                 style={{
                   padding: "12px 28px",
                   fontSize: "15px",
@@ -474,11 +470,7 @@ export function BookingDetailClient({
                   minWidth: "220px",
                 }}
               >
-                {sendingConfirm
-                  ? "Menyimpan..."
-                  : shipment.statusTerakhir === "Booking Dibuat"
-                  ? "Simpan & Konfirmasi Booking"
-                  : "Simpan Booking"}
+                {savingBooking ? "Menyimpan..." : "Simpan Booking"}
               </button>
               <span className="hint" style={{ margin: 0 }}>
                 Status: <b>{shipment.statusTerakhir}</b> ·{" "}
