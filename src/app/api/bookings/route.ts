@@ -50,6 +50,7 @@ export async function POST(request: Request) {
       transitLocation?: string;
       carrierName?: string;
       freeTimeDays?: number | string;
+      sendConfirmationEmail?: boolean;
     };
 
     const idCustomer = (body.idCustomer ?? "").trim();
@@ -113,51 +114,55 @@ export async function POST(request: Request) {
       freeTimeDays,
     });
 
-    // UC-07 otomatis: langsung kirim email Konfirmasi Booking (TPL-001) & ubah status ke Booking Terkonfirmasi
+    const shouldSendEmail = body.sendConfirmationEmail !== false;
+
+    // UC-07 opsional (sesuai pilihan agen di form): kirim email Konfirmasi Booking (TPL-001) & ubah status ke Booking Terkonfirmasi
     let finalShipment = created.shipment;
     let emailDelivered = false;
     let emailError: string | null = null;
-    try {
-      const [detail, template] = await Promise.all([
-        getShipmentDetail(created.shipment.idShipment),
-        getEmailTemplateByStage("Booking"),
-      ]);
-      if (detail?.customer && template) {
-        const rendered = renderEmailFromTemplate({
-          template,
-          shipment: detail.shipment,
-          customer: detail.customer,
-          latestPrediction: detail.latestPrediction,
-          latestLog: null,
-          documents: detail.documents,
-          includeTrackingLink: true,
-        });
-        const sendResult = await dispatchEmail({
-          to: detail.customer.email,
-          subject: rendered.subject,
-          body: rendered.body,
-        });
-        emailDelivered = sendResult.delivered;
-        emailError = sendResult.errorMessage;
-        const recorded = await recordEmailLogAndMaybeUpdateStatus({
-          idShipment: detail.shipment.idShipment,
-          idTemplate: template.idTemplate,
-          recipientEmail: detail.customer.email,
-          deliveryStatus: sendResult.delivered ? "Terkirim" : "Gagal Kirim",
-          errorMessage: sendResult.errorMessage,
-          newShipmentStatus: sendResult.delivered
-            ? "Booking Terkonfirmasi"
-            : undefined,
-        });
-        if (recorded.shipment) {
-          finalShipment = recorded.shipment;
+    if (shouldSendEmail) {
+      try {
+        const [detail, template] = await Promise.all([
+          getShipmentDetail(created.shipment.idShipment),
+          getEmailTemplateByStage("Booking"),
+        ]);
+        if (detail?.customer && template) {
+          const rendered = renderEmailFromTemplate({
+            template,
+            shipment: detail.shipment,
+            customer: detail.customer,
+            latestPrediction: detail.latestPrediction,
+            latestLog: null,
+            documents: detail.documents,
+            includeTrackingLink: true,
+          });
+          const sendResult = await dispatchEmail({
+            to: detail.customer.email,
+            subject: rendered.subject,
+            body: rendered.body,
+          });
+          emailDelivered = sendResult.delivered;
+          emailError = sendResult.errorMessage;
+          const recorded = await recordEmailLogAndMaybeUpdateStatus({
+            idShipment: detail.shipment.idShipment,
+            idTemplate: template.idTemplate,
+            recipientEmail: detail.customer.email,
+            deliveryStatus: sendResult.delivered ? "Terkirim" : "Gagal Kirim",
+            errorMessage: sendResult.errorMessage,
+            newShipmentStatus: sendResult.delivered
+              ? "Booking Terkonfirmasi"
+              : undefined,
+          });
+          if (recorded.shipment) {
+            finalShipment = recorded.shipment;
+          }
         }
+      } catch (confirmErr) {
+        emailError =
+          confirmErr instanceof Error
+            ? confirmErr.message
+            : "Gagal mengirim email konfirmasi otomatis.";
       }
-    } catch (confirmErr) {
-      emailError =
-        confirmErr instanceof Error
-          ? confirmErr.message
-          : "Gagal mengirim email konfirmasi otomatis.";
     }
 
     return NextResponse.json(

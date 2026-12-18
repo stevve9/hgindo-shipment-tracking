@@ -140,9 +140,12 @@ export function CreateBookingForm({
   const [transitLocation, setTransitLocation] = useState("");
   const [transitCustomMode, setTransitCustomMode] = useState(false);
   const [freeTimeDays, setFreeTimeDays] = useState("7");
+  const [autoSendConfirmation, setAutoSendConfirmation] = useState(true);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const selectedCustomer = customers.find((c) => c.idCustomer === idCustomer) ?? null;
 
   const carrierOptions = moda === "SEA" ? SEA_CARRIERS : AIR_CARRIERS;
   const originOptions = moda === "SEA" ? SEA_ORIGIN_PORTS : AIR_ORIGIN_PORTS;
@@ -244,6 +247,7 @@ export function CreateBookingForm({
           portOfDischarge: portOfDischarge.trim(),
           transitLocation: transitLocation.trim() || undefined,
           freeTimeDays: Number(freeTimeDays),
+          sendConfirmationEmail: autoSendConfirmation,
         }),
       });
 
@@ -576,6 +580,68 @@ export function CreateBookingForm({
             </div>
           </div>
 
+          <label
+            htmlFor="bk-auto-confirm-email"
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "10px",
+              padding: "12px 14px",
+              marginBottom: "16px",
+              borderRadius: "8px",
+              border: "1px solid var(--bd)",
+              background: "var(--s2)",
+              cursor: "pointer",
+              userSelect: "none",
+            }}
+          >
+            <input
+              id="bk-auto-confirm-email"
+              type="checkbox"
+              checked={autoSendConfirmation}
+              onChange={(e) => setAutoSendConfirmation(e.target.checked)}
+              style={{
+                width: "16px",
+                height: "16px",
+                marginTop: "2px",
+                flexShrink: 0,
+                accentColor: "var(--ac)",
+              }}
+            />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                className="row"
+                style={{
+                  justifyContent: "space-between",
+                  gap: "8px",
+                  marginBottom: "4px",
+                }}
+              >
+                <span style={{ fontSize: "13px", fontWeight: 600 }}>
+                  Otomatis kirim email Konfirmasi Booking ke Customer
+                </span>
+                <span className={autoSendConfirmation ? "tag ok" : "tag"}>
+                  {autoSendConfirmation ? "Aktif" : "Nonaktif"}
+                </span>
+              </div>
+              <div
+                className="mu"
+                style={{
+                  fontSize: "12.5px",
+                  lineHeight: 1.5,
+                  opacity: autoSendConfirmation ? 1 : 0.65,
+                }}
+              >
+                Penerima:{" "}
+                <span className="mono" style={{ color: "var(--t)" }}>
+                  {selectedCustomer?.email || "—"}
+                </span>{" "}
+                · Tahap: <b style={{ color: "var(--t)" }}>Booking (TPL-001)</b>{" "}
+                + tautan tracking publik.
+              </div>
+            </div>
+          </label>
+
           <div className="row" style={{ gap: "10px", alignItems: "center" }}>
             <button
               type="submit"
@@ -588,7 +654,11 @@ export function CreateBookingForm({
                 minHeight: "44px",
               }}
             >
-              {saving ? "Menyimpan..." : "Simpan Booking"}
+              {saving
+                ? autoSendConfirmation
+                  ? "Membuat & mengirim..."
+                  : "Membuat booking..."
+                : "Buat Booking"}
             </button>
             <Link className="btn" href="/booking" style={{ minHeight: "44px", display: "inline-flex", alignItems: "center" }}>
               Batal
